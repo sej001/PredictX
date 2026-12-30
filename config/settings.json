@@ -1,0 +1,7 @@
+{
+    "language": "en",
+    "machine_id": "MACHINE-001",
+    "monitoring_interval": 10,
+    "simulation_mode": "high_temperature",
+    "auto_refresh": true
+}

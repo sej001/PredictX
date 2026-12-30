@@ -1,0 +1,60 @@
+
+{% extends "layouts/dashboard_base.html" %}
+
+{% block title %}
+    {{ page_title }}
+{% endblock %}
+
+{% block content %}
+
+<section class="dashboard-welcome">
+
+    <span class="dashboard-eyebrow">
+        Industrial Intelligence
+    </span>
+
+    <h1>{{ page_title }}</h1>
+
+    <p>{{ page_description }}</p>
+
+</section>
+
+
+<section class="page-placeholder">
+
+    <div class="placeholder-orbit">
+
+        <div class="placeholder-ring ring-one"></div>
+
+        <div class="placeholder-ring ring-two"></div>
+
+        <div class="placeholder-icon">
+
+            <i class="bi {{ page_icon }}"></i>
+
+        </div>
+
+    </div>
+
+    <span class="placeholder-label">
+        UNDER DEVELOPMENT
+    </span>
+
+    <h2>{{ page_title }}</h2>
+
+    <p>
+        This module will be integrated in an
+        upcoming development phase.
+    </p>
+
+    <div class="placeholder-status">
+
+        <i class="bi bi-shield-check"></i>
+
+        Authorized workspace
+
+    </div>
+
+</section>
+
+{% endblock %}

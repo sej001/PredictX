@@ -1,0 +1,92 @@
+from ollama import Client
+import time
+
+client = Client(
+    host="http://localhost:11434",
+    timeout=120
+)
+
+start_time = time.perf_counter()
+
+response = client.chat(
+    model="qwen2.5:3b",
+
+    messages=[
+        {
+            "role": "system",
+            "content": (
+                "Answer directly in two sentences. "
+                "Do not include reasoning."
+            )
+        },
+        {
+            "role": "user",
+            "content": (
+                "What is predictive maintenance?"
+            )
+        }
+    ],
+
+    stream=False,
+
+    keep_alive="10m",
+
+    options={
+        "temperature": 0.1,
+        "num_ctx": 4096,
+        "num_predict": 256
+    }
+)
+
+print("=" * 60)
+print("QWEN3 DIAGNOSTIC TEST")
+print("=" * 60)
+
+print("\nContent:")
+print(response.message.content)
+
+thinking = getattr(
+    response.message,
+    "thinking",
+    None
+)
+
+print("\nSeparate thinking field present:", bool(thinking))
+print("Thinking characters:", len(thinking or ""))
+
+print("\nPrompt tokens:", response.prompt_eval_count)
+print("Generated tokens:", response.eval_count)
+print("Finish reason:", response.done_reason)
+
+print(
+    "Response time:",
+    round(time.perf_counter() - start_time, 2)
+)
+print("\nModel:", response.model)
+
+print(
+    "Model loading time:",
+    round((response.load_duration or 0) / 1e9, 2),
+    "seconds"
+)
+
+print(
+    "Prompt processing time:",
+    round((response.prompt_eval_duration or 0) / 1e9, 2),
+    "seconds"
+)
+
+print(
+    "Generation time:",
+    round((response.eval_duration or 0) / 1e9, 2),
+    "seconds"
+)
+
+print(
+    "Tokens per second:",
+    round(
+        (response.eval_count or 0) /
+        (response.eval_duration / 1e9),
+        2
+    ) if response.eval_duration else 0
+)

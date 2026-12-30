@@ -1,0 +1,83 @@
+<div id="predictxAssistant"
+     data-endpoint="{{ url_for('api.assistant_ask') }}"
+     data-csrf="{{ csrf_token() }}">
+
+    <!-- FLOATING BUTTON -->
+
+    <button type="button"
+            class="px-ai-launcher"
+            id="aiLauncher"
+            aria-label="Open PredictX AI"
+            aria-controls="aiPanel"
+            aria-expanded="false">
+
+        <i class="bi bi-stars"></i>
+
+    </button>
+
+    <!-- CHAT WINDOW -->
+
+    <section class="px-ai-panel"
+             id="aiPanel"
+             aria-label="PredictX AI"
+             hidden>
+
+        <header class="px-ai-header">
+
+            <div class="px-ai-icon">
+                <i class="bi bi-stars"></i>
+            </div>
+
+            <div>
+                <strong>PredictX AI</strong>
+                <small>Powered by Google Gemini</small>
+            </div>
+
+            <button type="button"
+                    id="aiClose"
+                    class="px-ai-close"
+                    aria-label="Minimize assistant">
+
+                <i class="bi bi-dash-lg"></i>
+
+            </button>
+
+        </header>
+
+        <div class="px-ai-messages"
+             id="aiMessages"
+             role="log"
+             aria-live="polite">
+
+            <div class="px-ai-message assistant">Hello! I'm your PredictX AI assistant. How can I help you understand your machine data today?</div>
+
+        </div>
+
+        <form class="px-ai-form"
+              id="aiForm">
+
+            <input type="text"
+                   id="aiInput"
+                   placeholder="Ask PredictX AI..."
+                   aria-label="Your question"
+                   autocomplete="off"
+                   maxlength="1000"
+                   required>
+
+            <button type="submit"
+                    id="aiSend"
+                    aria-label="Send message">
+
+                <i class="bi bi-send"></i>
+
+            </button>
+
+        </form>
+
+        <div class="px-ai-footer">
+            AI responses may be inaccurate. Simulated machine data.
+        </div>
+
+    </section>
+
+</div>

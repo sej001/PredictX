@@ -1,0 +1,273 @@
+{% extends "layouts/dashboard_base.html" %}
+
+{% block title %}AI Explainability{% endblock %}
+
+{% block content %}
+
+<section class="ha">
+
+    <header class="ha-heading">
+        <div>
+            <h1>AI Explainability</h1>
+            <p>Understand how our machine learning model makes predictions.</p>
+        </div>
+    </header>
+
+    <!-- EXPLAINABILITY MODES -->
+
+    <div class="ha-actions">
+
+        <a href="{{ url_for('dashboard.ai_explainability', view='local') }}"
+            class="ha-button {{ 'ha-primary' if view == 'local' }}" style="text-decoration: none;">
+            <i class="bi bi-cpu"></i>
+            Local Explainability
+        </a>
+
+        <a href="{{ url_for('dashboard.ai_explainability', view='global') }}"
+            class="ha-button {{ 'ha-primary' if view == 'global' }}" style="text-decoration: none;">
+            <i class="bi bi-bar-chart"></i>
+            Global Explainability
+        </a>
+
+    </div>
+
+    {% if view == "local" %}
+
+    <form class="ha-panel ha-filters" action="{{ url_for('dashboard.ai_explainability') }}" method="GET">
+
+        <input type="hidden" name="view" value="local">
+
+        <label>
+            <span>Reading ID (optional)</span>
+
+            <input type="number" name="reading_id" min="1" step="1" list="recentReadings" value="{{ requested }}"
+                placeholder="Latest saved reading">
+
+            <datalist id="recentReadings">
+                {% for reading in recent|reverse %}
+                <option value="{{ reading.id }}">
+                    {{ reading.timestamp }}
+                </option>
+                {% endfor %}
+            </datalist>
+
+        </label>
+
+        <button class="ha-button ha-primary" type="submit">
+            <i class="bi bi-lightning-charge"></i>
+            Explain prediction
+        </button>
+
+    </form>
+
+    {% endif %}
+
+    {% if error %}
+
+    <p class="ha-error" role="alert">{{ error }}</p>
+
+    {% elif result and result.available %}
+
+    {% if view == "local" %}
+
+    <!-- PREDICTION SUMMARY -->
+
+    <div class="ha-stats">
+
+        <article class="ha-panel ha-stat">
+            <div class="ha-icon">
+                <i class="bi bi-database"></i>
+            </div>
+            <strong>
+                {{ result.stored_prediction.failure_score_percent }}%
+            </strong>
+            <p>Stored risk score</p>
+        </article>
+
+        <article class="ha-panel ha-stat">
+            <div class="ha-icon">
+                <i class="bi bi-activity"></i>
+            </div>
+            <strong>
+                {{ result.recomputed_prediction.failure_score_percent }}%
+            </strong>
+            <p>Current model score</p>
+        </article>
+
+        <article class="ha-panel ha-stat">
+            <div class="ha-icon">
+                <i class="bi bi-speedometer2"></i>
+            </div>
+            <strong>
+                {{ result.recomputed_prediction.failure_threshold_percent }}%
+            </strong>
+            <p>Failure threshold</p>
+        </article>
+
+        <article class="ha-panel ha-stat">
+            <div class="ha-icon">
+                <i class="bi bi-shield-check"></i>
+            </div>
+            <strong class="{{ 'xe-passed' if result.shap_verification.additivity_passed else 'xe-failed' }}">
+                {{ 'Passed' if result.shap_verification.additivity_passed else 'Failed' }}
+            </strong>
+            <p>SHAP verification</p>
+        </article>
+
+    </div>
+
+    <!-- FEATURE CONTRIBUTIONS -->
+
+    <article class="ha-panel">
+
+        <h2>Feature contributions</h2>
+
+        <p>
+            Reading #{{ result.reading_id }}
+            · {{ result.machine_id }}
+            · {{ result.timestamp_utc }}
+        </p>
+
+        {% if not result.stored_and_recomputed_match %}
+        <p class="ha-error" style="margin-top: 15px;">
+            The stored prediction differs from the current model result.
+            This explanation describes the recomputed prediction.
+        </p>
+        {% endif %}
+
+        <div class="ha-bars">
+
+            {% for item in result.feature_contributions %}
+
+            {% set value = item.shap_value %}
+
+            <div>
+
+                <div class="ha-bar-label">
+                    <span>
+                        {{ item.feature.split('__')[-1] }}
+                    </span>
+
+                    <strong>
+                        {% if value is not none %}
+                        {{ "%+.4f"|format(value) }}
+                        {% else %}
+                        —
+                        {% endif %}
+                    </strong>
+                </div>
+
+                <progress class="xe-progress"
+                    data-tone="{{ 'bad' if item.impact == 'increases_risk' else 'good' if item.impact == 'decreases_risk' else 'neutral' }}"
+                    value="{{ item.absolute_impact or 0 }}" max="{{ maximum }}" aria-label="{{ item.feature }}">
+                </progress>
+
+            </div>
+
+            {% endfor %}
+
+        </div>
+
+        <p style="margin-top: 20px; font-size: 13px;">
+            <span style="color: var(--danger-text);">● Increases model risk</span>
+            &nbsp;&nbsp;
+            <span style="color: var(--success-text);">● Decreases model risk</span>
+        </p>
+
+    </article>
+
+    <!-- MODEL INTERPRETATION -->
+
+    <div class="ha-charts">
+
+        <article class="ha-panel">
+
+            <h2>Strongest risk-increasing feature</h2>
+
+            {% set factor = result.strongest_risk_increasing_factor %}
+
+            <p style="color: var(--danger-text); font-size: 22px;">
+                {{ factor.feature.split('__')[-1] if factor else 'None' }}
+            </p>
+
+        </article>
+
+        <article class="ha-panel">
+
+            <h2>Strongest risk-decreasing feature</h2>
+
+            {% set factor = result.strongest_risk_decreasing_factor %}
+
+            <p style="color: var(--success-text); font-size: 22px;">
+                {{ factor.feature.split('__')[-1] if factor else 'None' }}
+            </p>
+
+        </article>
+
+    </div>
+
+    {% else %}
+
+    <!-- GLOBAL FEATURE IMPORTANCE -->
+
+    <article class="ha-panel">
+
+        <h2>Global feature importance</h2>
+
+        <p>
+            XGBoost · TreeSHAP ·
+            {{ result.sample_size }} AI4I 2020 samples
+        </p>
+
+        <div class="ha-bars">
+
+            {% for item in result.feature_importance %}
+
+            <div>
+
+                <div class="ha-bar-label">
+
+                    <span>
+                        {{ item.feature.split('__')[-1] }}
+                    </span>
+
+                    <strong>
+                        {{ item.importance_percent }}%
+                    </strong>
+
+                </div>
+
+                <progress class="xe-progress"
+                    data-tone="{{ 'bad' if item.impact == 'increases_risk' else 'good' if item.impact == 'decreases_risk' else 'neutral' }}"
+                    value="{{ item.absolute_impact or 0 }}" max="{{ maximum }}">
+                </progress>
+
+            </div>
+
+            {% endfor %}
+
+        </div>
+
+    </article>
+
+    {% endif %}
+
+    <p class="ha-note">
+        <i class="bi bi-info-circle"></i>
+        {{ result.data_notice }}
+    </p>
+
+    {% else %}
+
+    <article class="ha-panel">
+        <p>
+            {{ result.message if result else 'No explanation available.' }}
+        </p>
+    </article>
+
+    {% endif %}
+
+</section>
+
+{% endblock %}
+z

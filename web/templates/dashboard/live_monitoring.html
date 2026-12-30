@@ -1,0 +1,258 @@
+{% extends "layouts/dashboard_base.html" %}
+
+{% block title %}Live Monitoring{% endblock %}
+
+{% block content %}
+
+<section id="liveMonitoring"
+         class="lm"
+         data-status-url="/api/monitoring/status"
+         data-history-url="{{ url_for('api.machine_history', machine_id='MACHINE-001', limit=60) }}">
+
+    <!-- PAGE HEADER -->
+
+    <header class="lm-heading">
+
+        <div>
+            <h1>Live Monitoring</h1>
+            <p>Machine telemetry and predictive maintenance.</p>
+        </div>
+
+        <div class="lm-actions">
+
+            <span class="lm-badge" id="lmStatus">
+                Connecting...
+            </span>
+
+            <button type="button" class="lm-button" id="lmRefresh">
+                <i class="bi bi-arrow-clockwise"></i>
+                Refresh
+            </button>
+
+            <a class="lm-button lm-primary"
+               href="{{ url_for('dashboard.control_center') }}">
+                <i class="bi bi-sliders"></i>
+                Control Center
+            </a>
+
+        </div>
+
+    </header>
+
+    <!-- MACHINE INFORMATION -->
+
+    <div class="lm-machine">
+
+        <div>
+            <i class="bi bi-cpu"></i>
+            <strong>MACHINE-001</strong>
+        </div>
+
+        <span>Mode: <strong id="lmMode">—</strong></span>
+
+        <span>Interval: <strong id="lmInterval">—</strong></span>
+
+        <span>Dataset: <strong id="lmDataset">—</strong></span>
+
+        <span>Latest reading: <strong id="lmTimestamp">—</strong></span>
+
+    </div>
+
+    <p class="lm-notice" id="lmNotice" role="status" hidden></p>
+
+    <!-- PREDICTION OVERVIEW -->
+
+    <div class="lm-predictions">
+
+        <article class="lm-card lm-risk">
+
+            <span class="lm-icon">
+                <i class="bi bi-speedometer2"></i>
+            </span>
+
+            <p>Failure risk score</p>
+
+            <strong class="lm-value" id="lmRisk">—</strong>
+
+            <div class="lm-progress">
+                <div id="lmRiskBar"></div>
+            </div>
+
+            <small>ML model score</small>
+
+        </article>
+
+        <article class="lm-card">
+
+            <span class="lm-icon">
+                <i class="bi bi-shield-check"></i>
+            </span>
+
+            <p>Failure prediction</p>
+
+            <strong class="lm-value" id="lmFailure">—</strong>
+
+            <small>Latest stored prediction</small>
+
+        </article>
+
+        <article class="lm-card">
+
+            <span class="lm-icon">
+                <i class="bi bi-activity"></i>
+            </span>
+
+            <p>Anomaly detection</p>
+
+            <strong class="lm-value" id="lmAnomaly">—</strong>
+
+            <small>Latest stored anomaly result</small>
+
+        </article>
+
+    </div>
+
+    <!-- SENSOR CARDS -->
+
+    <h2 class="lm-section-title">Machine telemetry</h2>
+
+    <div class="lm-sensors">
+
+        {% for key, label, unit, icon in [
+            ('air_temperature', 'Air temperature', 'K', 'bi-thermometer-half'),
+            ('process_temperature', 'Process temperature', 'K', 'bi-thermometer-high'),
+            ('rotational_speed', 'Rotational speed', 'rpm', 'bi-speedometer'),
+            ('torque', 'Torque', 'Nm', 'bi-arrow-repeat'),
+            ('tool_wear', 'Tool wear', 'min', 'bi-tools'),
+            ('product_type', 'Product type', '', 'bi-box-seam')
+        ] %}
+
+        <article class="lm-card lm-sensor">
+
+            <span class="lm-icon">
+                <i class="bi {{ icon }}"></i>
+            </span>
+
+            <p>{{ label }}</p>
+
+            <div>
+                <strong class="lm-value"
+                        data-reading="{{ key }}">—</strong>
+                <small>{{ unit }}</small>
+            </div>
+
+        </article>
+
+        {% endfor %}
+
+    </div>
+
+    <!-- LIVE CHARTS -->
+
+    <h2 class="lm-section-title">Monitoring trends</h2>
+
+    <div class="lm-charts">
+
+        <article class="lm-card">
+
+            <h3>Failure risk score</h3>
+            <p>Latest 60 stored readings</p>
+
+            <canvas id="lmRiskChart"
+                    role="img"
+                    aria-label="Failure risk score chart">
+            </canvas>
+
+        </article>
+
+        <article class="lm-card">
+
+            <div class="lm-chart-heading">
+
+                <h3>Sensor trend</h3>
+
+                <select id="lmMetric" aria-label="Select sensor">
+
+                    <option value="air_temperature">
+                        Air temperature
+                    </option>
+
+                    <option value="process_temperature">
+                        Process temperature
+                    </option>
+
+                    <option value="rotational_speed">
+                        Rotational speed
+                    </option>
+
+                    <option value="torque">
+                        Torque
+                    </option>
+
+                    <option value="tool_wear">
+                        Tool wear
+                    </option>
+
+                </select>
+
+            </div>
+
+            <p>Latest 60 stored readings</p>
+
+            <canvas id="lmSensorChart"
+                    role="img"
+                    aria-label="Selected sensor trend">
+            </canvas>
+
+        </article>
+
+    </div>
+
+    <!-- RECENT READINGS -->
+
+    <section class="lm-card lm-history">
+
+        <h3>Recent readings</h3>
+
+        <p id="lmReadingCount">Loading readings...</p>
+
+        <div class="lm-table-wrap">
+
+            <table class="lm-table">
+
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Time (local)</th>
+                        <th>Air (K)</th>
+                        <th>Process (K)</th>
+                        <th>Speed (rpm)</th>
+                        <th>Torque (Nm)</th>
+                        <th>Wear (min)</th>
+                        <th>Risk score</th>
+                        <th>Prediction</th>
+                        <th>Dataset</th>
+                    </tr>
+                </thead>
+
+                <tbody id="lmRows"></tbody>
+
+            </table>
+
+        </div>
+
+    </section>
+
+    <footer class="lm-footer">
+
+        <i class="bi bi-info-circle"></i>
+
+        Readings are simulated from compatible CSV datasets.
+        Charts show stored samples in chronological order,
+        not continuous measurements from physical IoT sensors.
+
+    </footer>
+
+</section>
+
+{% endblock %}

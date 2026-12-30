@@ -1,0 +1,314 @@
+{% extends "layouts/dashboard_base.html" %}
+
+{% block title %}Personal Settings{% endblock %}
+
+{% block content %}
+
+<section class="dashboard-welcome">
+
+    <h1>{{ t("Personal Settings") }}</h1>
+
+    <p>
+        {{ t("Manage your account information and security.") }}
+    </p>
+
+</section>
+
+
+<div class="px-settings">
+
+    <!-- ACCOUNT SUMMARY -->
+
+    <section class="preview-information">
+
+        <div class="d-flex align-items-center gap-3">
+
+            <div class="px-profile-avatar">
+
+                {{ current_user.full_name[:1] | upper }}
+
+            </div>
+
+            <div>
+
+                <h2 class="mb-1">
+                    {{ current_user.full_name }}
+                </h2>
+
+                <p>
+                    @{{ current_user.username }}
+                    · {{ t(current_user.role | capitalize) }}
+                </p>
+
+            </div>
+
+        </div>
+
+        <div class="preview-grid mt-4">
+
+            <article class="preview-card">
+
+                <span class="preview-card-label">
+                    {{ t("Account role") }}
+                </span>
+
+                <strong class="preview-card-value">
+                    {{ t(current_user.role | capitalize) }}
+                </strong>
+
+            </article>
+
+            <article class="preview-card">
+
+                <span class="preview-card-label">
+                    {{ t("Account status") }}
+                </span>
+
+                <strong class="preview-card-value"
+                        style="color: var(--success-text);">
+                    {{ t("Active") }}
+                </strong>
+
+            </article>
+
+            <article class="preview-card">
+
+                <span class="preview-card-label">
+                    {{ t("Member since") }}
+                </span>
+
+                <strong class="preview-card-value">
+
+                    {{ current_user.created_at.strftime('%d %b %Y') }}
+
+                </strong>
+
+            </article>
+
+        </div>
+
+    </section>
+
+
+    <!-- LANGUAGE PREFERENCE -->
+
+    <section class="preview-information">
+        <h2>
+            <i class="bi bi-translate me-2"></i>
+            {{ t("Language preference") }}
+        </h2>
+
+        <p class="mb-3">
+            {{ t("Choose the language for your dashboard interface.") }}
+        </p>
+
+        <form method="POST"
+              action="{{ url_for('dashboard.update_personal_language') }}">
+
+            <input type="hidden"
+                   name="csrf_token"
+                   value="{{ csrf_token() }}">
+
+            <div class="row g-3 align-items-end">
+                <div class="col-12 col-md-6">
+                    <label for="displayLanguage">
+                        {{ t("Display language") }}
+                    </label>
+                    <select class="form-control"
+                            id="displayLanguage"
+                            name="language"
+                            required>
+                        {% for code, label in supported_languages.items() %}
+                            <option value="{{ code }}"
+                                    lang="{{ code }}"
+                                    {% if code == ui_language %}selected{% endif %}>
+                                {{ label }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="col-12 col-md-auto">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-check-lg me-2"></i>
+                        {{ t("Save language") }}
+                    </button>
+                </div>
+            </div>
+        </form>
+    </section>
+
+
+    <!-- PROFILE INFORMATION -->
+
+    <div class="row g-4 mt-1">
+
+        <div class="col-12 col-xl-6">
+
+            <section class="preview-information h-100 mt-0">
+
+                <h2>
+                    <i class="bi bi-person me-2"></i>
+                    {{ t("Profile information") }}
+                </h2>
+
+                <form method="POST"
+                      action="{{ url_for('dashboard.update_personal_profile') }}">
+
+                    <input type="hidden"
+                           name="csrf_token"
+                           value="{{ csrf_token() }}">
+
+                    <div class="mb-3">
+
+                        <label for="fullName">
+                            {{ t("Full name") }}
+                        </label>
+
+                        <input type="text"
+                               class="form-control"
+                               id="fullName"
+                               name="full_name"
+                               value="{{ current_user.full_name }}"
+                               minlength="2"
+                               maxlength="100"
+                               required>
+
+                    </div>
+
+                    <div class="mb-3">
+
+                        <label for="email">
+                            {{ t("Email address") }}
+                        </label>
+
+                        <input type="email"
+                               class="form-control"
+                               id="email"
+                               name="email"
+                               value="{{ current_user.email }}"
+                               maxlength="254"
+                               required>
+
+                    </div>
+
+                    <div class="mb-4">
+
+                        <label for="username">
+                            {{ t("Username") }}
+                        </label>
+
+                        <input type="text"
+                               class="form-control"
+                               id="username"
+                               value="{{ current_user.username }}"
+                               readonly>
+
+                    </div>
+
+                    <button type="submit"
+                            class="btn btn-primary">
+
+                        <i class="bi bi-check-lg me-2"></i>
+                        {{ t("Save changes") }}
+
+                    </button>
+
+                </form>
+
+            </section>
+
+        </div>
+
+
+        <!-- CHANGE PASSWORD -->
+
+        <div class="col-12 col-xl-6">
+
+            <section class="preview-information h-100 mt-0">
+
+                <h2>
+                    <i class="bi bi-shield-lock me-2"></i>
+                    {{ t("Password security") }}
+                </h2>
+
+                <form method="POST"
+                      action="{{ url_for('dashboard.change_personal_password') }}">
+
+                    <input type="hidden"
+                           name="csrf_token"
+                           value="{{ csrf_token() }}">
+
+                    <div class="mb-3">
+
+                        <label for="currentPassword">
+                            {{ t("Current password") }}
+                        </label>
+
+                        <input type="password"
+                               class="form-control"
+                               id="currentPassword"
+                               name="current_password"
+                               autocomplete="current-password"
+                               maxlength="128"
+                               required>
+
+                    </div>
+
+                    <div class="mb-3">
+
+                        <label for="newPassword">
+                            {{ t("New password") }}
+                        </label>
+
+                        <input type="password"
+                               class="form-control"
+                               id="newPassword"
+                               name="new_password"
+                               autocomplete="new-password"
+                               minlength="12"
+                               maxlength="128"
+                               required>
+
+                    </div>
+
+                    <div class="mb-3">
+
+                        <label for="confirmPassword">
+                            {{ t("Confirm new password") }}
+                        </label>
+
+                        <input type="password"
+                               class="form-control"
+                               id="confirmPassword"
+                               name="confirm_password"
+                               autocomplete="new-password"
+                               minlength="12"
+                               maxlength="128"
+                               required>
+
+                    </div>
+
+                    <p class="mb-3">
+                        {{ t("Use at least 12 characters. Changing your password signs you out of existing sessions.") }}
+                    </p>
+
+                    <button type="submit"
+                            class="btn btn-primary">
+
+                        <i class="bi bi-key me-2"></i>
+                        {{ t("Change password") }}
+
+                    </button>
+
+                </form>
+
+            </section>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

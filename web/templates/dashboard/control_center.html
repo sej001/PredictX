@@ -1,0 +1,251 @@
+{% extends "layouts/dashboard_base.html" %}
+
+{% block title %}Control Center{% endblock %}
+
+{% block content %}
+
+<section class="cc"
+         id="controlCenter"
+         data-csrf="{{ csrf_token() }}"
+         data-status="{{ url_for('monitoring.status') }}"
+         data-config="{{ url_for('monitoring.configuration') }}"
+         data-start="{{ url_for('monitoring.start') }}"
+         data-stop="{{ url_for('monitoring.stop') }}">
+
+    <!-- PAGE HEADING -->
+
+    <header class="cc-heading">
+        <div>
+            <h1>Control Center</h1>
+            <p>Manage simulated machine monitoring operations.</p>
+        </div>
+
+        <button class="cc-button"
+                type="button"
+                id="ccRefresh">
+
+            <i class="bi bi-arrow-clockwise"></i>
+            Refresh
+        </button>
+    </header>
+
+    <!-- MACHINE CONTROL PANEL -->
+
+    <article class="cc-panel cc-machine"
+             id="ccMachine"
+             data-state="unknown">
+
+        <div class="cc-machine-layout">
+
+            <!-- ANIMATED MACHINE CORE -->
+
+            <div class="cc-visual" aria-hidden="true">
+
+                <div class="cc-orbit cc-orbit-one"></div>
+                <div class="cc-orbit cc-orbit-two"></div>
+
+                <div class="cc-core">
+                    <i class="bi bi-cpu"></i>
+                </div>
+
+            </div>
+
+            <!-- MACHINE STATUS -->
+
+            <div class="cc-machine-info">
+
+                <div class="cc-status">
+                    <span class="cc-status-dot"></span>
+
+                    <span id="ccState" role="status">
+                        Connecting
+                    </span>
+                </div>
+
+                <h2>MACHINE-001</h2>
+
+                <p id="ccStateText" class="cc-muted">
+                    Retrieving monitoring status…
+                </p>
+
+                <div class="cc-controls">
+
+                    <button class="cc-button cc-start"
+                            id="ccStart"
+                            type="button"
+                            disabled>
+
+                        <i class="bi bi-play-fill"></i>
+                        Start monitoring
+                    </button>
+
+                    <button class="cc-button cc-stop"
+                            id="ccStop"
+                            type="button"
+                            disabled>
+
+                        <i class="bi bi-stop-fill"></i>
+                        Stop monitoring
+                    </button>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="cc-connection" id="ccConnection">
+            Connecting to monitoring service…
+        </div>
+
+    </article>
+
+    <!-- SESSION STATISTICS -->
+
+    <div class="cc-stats">
+
+        <article class="cc-panel">
+
+            <i class="bi bi-activity"></i>
+            <span>Session readings</span>
+            <strong id="ccReadings">—</strong>
+
+        </article>
+
+        <article class="cc-panel">
+
+            <i class="bi bi-sliders"></i>
+            <span>Session mode</span>
+            <strong id="ccRunMode">—</strong>
+
+        </article>
+
+        <article class="cc-panel">
+
+            <i class="bi bi-clock"></i>
+            <span>Session interval</span>
+            <strong id="ccRunInterval">—</strong>
+
+        </article>
+
+        <article class="cc-panel">
+
+            <i class="bi bi-hourglass-split"></i>
+            <span>Last saved reading</span>
+            <strong id="ccLastReading" class="cc-date">—</strong>
+
+        </article>
+
+    </div>
+
+    <div class="cc-message"
+         id="ccMessage"
+         aria-live="polite"
+         role="status"
+         hidden>
+    </div>
+
+    <div class="cc-grid">
+
+        <!-- ACTIVE DATA SOURCE -->
+
+        <section class="cc-panel">
+
+            <h2>Active data source</h2>
+
+            <div class="cc-dataset">
+
+                <i class="bi bi-database-check"></i>
+
+                <div>
+                    <span class="cc-muted">Dataset</span>
+                    <h3 id="ccDataset">Loading…</h3>
+                </div>
+
+            </div>
+
+            <h3>Supported simulation modes</h3>
+
+            <div class="cc-tags" id="ccSupported"></div>
+
+            <p class="cc-muted">
+                Readings are simulated using the active CSV dataset.
+            </p>
+
+        </section>
+
+        <!-- MONITORING SETTINGS -->
+
+        <section class="cc-panel">
+
+            <h2>Monitoring configuration</h2>
+
+            <div class="cc-saved">
+
+                <div>
+                    <span>Saved simulation mode</span>
+                    <strong id="ccSavedMode">—</strong>
+                </div>
+
+                <div>
+                    <span>Saved interval</span>
+                    <strong id="ccSavedInterval">—</strong>
+                </div>
+
+            </div>
+
+            {% if can_configure %}
+
+            <form id="ccForm">
+
+                <div class="cc-field">
+                    <label for="ccMode">Simulation mode</label>
+                    <select id="ccMode" disabled></select>
+                </div>
+
+                <div class="cc-field">
+                    <label for="ccInterval">Update interval</label>
+                    <select id="ccInterval" disabled></select>
+                </div>
+
+                <div class="cc-controls">
+
+                    <button type="submit"
+                            class="cc-button cc-primary"
+                            id="ccSave"
+                            disabled>
+
+                        <i class="bi bi-check2"></i>
+                        Save configuration
+                    </button>
+
+                    <button type="button"
+                            class="cc-button"
+                            id="ccDiscard"
+                            disabled>
+
+                        Discard
+                    </button>
+
+                </div>
+
+            </form>
+
+            {% else %}
+
+            <div class="cc-readonly">
+                <i class="bi bi-lock"></i>
+                Administrator-managed configuration
+            </div>
+
+            {% endif %}
+
+            <p class="cc-muted" id="ccConfigHint" role="status"></p>
+
+        </section>
+
+    </div>
+
+</section>
+
+{% endblock %}

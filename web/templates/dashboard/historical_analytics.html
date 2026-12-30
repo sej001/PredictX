@@ -1,0 +1,197 @@
+{% extends "layouts/dashboard_base.html" %}
+
+{% block title %}Historical Analytics{% endblock %}
+
+{% block content %}
+
+<section class="ha" id="historicalAnalytics"
+         data-url="{{ url_for('api.machine_analytics', machine_id='MACHINE-001') }}"
+         data-export="{{ url_for('api.machine_analytics_export', machine_id='MACHINE-001') }}">
+
+    <!-- PAGE HEADER -->
+
+    <header class="ha-heading">
+
+        <div>
+            <h1>Historical Analytics</h1>
+            <p>Analyze stored machine readings and model predictions.</p>
+        </div>
+
+        <button class="ha-button ha-primary"
+                type="button"
+                id="haExport"
+                disabled>
+            <i class="bi bi-download"></i>
+            Export CSV
+        </button>
+
+    </header>
+
+    <!-- ANALYTICS FILTERS -->
+
+    <form class="ha-panel ha-filters" id="haFilters">
+
+        <label>
+            <span>Start date (UTC)</span>
+            <input type="date" id="haStart">
+        </label>
+
+        <label>
+            <span>End date (UTC)</span>
+            <input type="date" id="haEnd">
+        </label>
+
+        <label>
+            <span>Dataset</span>
+
+            <select id="haDataset">
+                <option value="all">All datasets</option>
+            </select>
+        </label>
+
+        <label>
+            <span>Analysis metric</span>
+
+            <select id="haMetric">
+                <option value="air_temperature">Air temperature</option>
+                <option value="process_temperature">Process temperature</option>
+                <option value="rotational_speed">Rotational speed</option>
+                <option value="torque">Torque</option>
+                <option value="tool_wear">Tool wear</option>
+                <option value="failure_score">Failure risk score</option>
+            </select>
+        </label>
+
+        <div class="ha-actions">
+
+            <button class="ha-button ha-primary"
+                    type="submit"
+                    id="haApply">
+                <i class="bi bi-funnel"></i>
+                Apply
+            </button>
+
+            <button class="ha-button"
+                    type="button"
+                    id="haReset">
+                Reset
+            </button>
+
+        </div>
+
+    </form>
+
+    <p id="haStatus" role="status">Loading analytics...</p>
+
+    <p id="haError" class="ha-error" role="alert" hidden></p>
+
+    <!-- ANALYTICS KPIs -->
+
+    <div class="ha-stats">
+
+        {% for key, label, icon in [
+            ('total', 'Total readings', 'bi-database'),
+            ('flagged', 'Flagged readings', 'bi-exclamation-triangle'),
+            ('average_score', 'Average risk score', 'bi-activity'),
+            ('maximum_score', 'Maximum risk score', 'bi-speedometer2')
+        ] %}
+
+        <article class="ha-panel ha-stat">
+
+            <div class="ha-icon">
+                <i class="bi {{ icon }}"></i>
+            </div>
+
+            <strong data-stat="{{ key }}">—</strong>
+
+            <p>{{ label }}</p>
+
+        </article>
+
+        {% endfor %}
+
+    </div>
+
+    <!-- SENSOR TREND -->
+
+    <article class="ha-panel">
+
+        <h2 id="haTrendTitle">Sensor trend</h2>
+
+        <p>Latest 200 matching stored samples</p>
+
+        <canvas id="haTrend"
+                role="img"
+                aria-label="Selected metric trend"></canvas>
+
+        <p id="haPoint" class="ha-point"></p>
+
+    </article>
+
+    <!-- DISTRIBUTIONS -->
+
+    <div class="ha-charts">
+
+        <article class="ha-panel">
+
+            <h2>Prediction distribution</h2>
+
+            <p>Mutually exclusive detection categories</p>
+
+            <div id="haDistribution" class="ha-bars"></div>
+
+        </article>
+
+        <article class="ha-panel">
+
+            <h2 id="haHistogramTitle">Sensor distribution</h2>
+
+            <p>Frequency across all matching readings</p>
+
+            <div id="haHistogram" class="ha-bars"></div>
+
+        </article>
+
+    </div>
+
+    <!-- STATISTICS TABLE -->
+
+    <article class="ha-panel">
+
+        <h2>Sensor statistics</h2>
+
+        <div class="ha-table-wrap">
+
+            <table class="ha-table">
+
+                <thead>
+                    <tr>
+                        <th>Sensor</th>
+                        <th>Minimum</th>
+                        <th>Average</th>
+                        <th>Maximum</th>
+                        <th>Standard deviation</th>
+                    </tr>
+                </thead>
+
+                <tbody id="haStatistics"></tbody>
+
+            </table>
+
+        </div>
+
+    </article>
+
+    <footer class="ha-note">
+
+        <i class="bi bi-info-circle"></i>
+
+        Analysis is based on simulated monitoring records.
+        Risk scores are ML model outputs, not confirmed
+        physical failure probabilities.
+
+    </footer>
+
+</section>
+
+{% endblock %}

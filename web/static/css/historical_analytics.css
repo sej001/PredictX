@@ -1,0 +1,386 @@
+/* ==========================================
+   PREDICTX — HISTORICAL ANALYTICS
+   ========================================== */
+
+.ha {
+    display: grid;
+    gap: 24px;
+    min-width: 0;
+}
+
+.ha-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 20px;
+}
+
+.ha-heading h1 {
+    font-family: var(--font-display);
+    font-size: clamp(2rem, 4vw, 2.8rem);
+    font-weight: 700;
+    margin-bottom: 8px;
+}
+
+.ha h2 {
+    font-size: 19px;
+    font-weight: 600;
+    margin: 0 0 8px;
+}
+
+.ha p {
+    color: var(--text-secondary);
+    margin: 0;
+}
+
+.ha-panel {
+    min-width: 0;
+    padding: 24px;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    border-radius: 22px;
+    box-shadow: var(--shadow-sm);
+}
+
+/* BUTTONS */
+
+.ha-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 11px 17px;
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    background: var(--bg-elevated);
+    color: var(--text-primary);
+    font-size: 13px;
+    font-weight: 600;
+    transition: all 250ms ease;
+}
+
+.ha-button:hover {
+    transform: translateY(-2px);
+    border-color: var(--primary);
+}
+
+.ha-primary {
+    background: var(--gradient-primary);
+    color: white;
+}
+
+.ha-primary:hover {
+    box-shadow: var(--shadow-glow);
+}
+
+.ha-button:disabled {
+    opacity: .45;
+    cursor: not-allowed;
+    transform: none;
+}
+
+/* FILTER BAR */
+
+.ha-filters {
+    display: flex;
+    align-items: flex-end;
+    flex-wrap: wrap;
+    gap: 16px;
+}
+
+.ha-filters label {
+    display: grid;
+    gap: 8px;
+    flex: 1 1 150px;
+    min-width: 0;
+    color: var(--text-secondary);
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.ha-filters input,
+.ha-filters select {
+    min-width: 0;
+    width: 100%;
+    height: 43px;
+    padding: 10px 12px;
+    background: var(--bg-input);
+    border: 1px solid var(--border-color);
+    border-radius: 11px;
+    color: var(--text-primary);
+    font-size: 13px;
+}
+
+.ha-filters input:focus,
+.ha-filters select:focus {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+}
+
+.ha-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+/* KEY PERFORMANCE INDICATORS */
+
+.ha-stats {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 18px;
+}
+
+.ha-stat {
+    background: linear-gradient(
+        145deg,
+        rgba(139, 92, 246, .07),
+        var(--bg-surface) 65%
+    );
+
+    transition:
+        transform 250ms ease,
+        border-color 250ms ease;
+}
+
+.ha-stat:hover {
+    transform: translateY(-4px);
+    border-color: var(--primary);
+}
+
+.ha-icon {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 13px;
+    color: var(--primary);
+    background: rgba(139, 92, 246, .15);
+    font-size: 20px;
+}
+
+.ha-stat strong {
+    display: block;
+    font-family: var(--font-display);
+    font-size: clamp(1.6rem, 3vw, 2.4rem);
+    font-variant-numeric: tabular-nums;
+    margin: 18px 0 8px;
+}
+
+/* TREND CHART */
+
+.ha canvas {
+    display: block;
+    width: 100%;
+    height: 290px;
+    margin: 20px 0;
+}
+
+.ha-point {
+    min-height: 20px;
+    font-size: 12px;
+    overflow-wrap: anywhere;
+}
+
+/* DISTRIBUTION CHARTS */
+
+.ha-charts {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+}
+
+.ha-bars {
+    display: grid;
+    gap: 16px;
+    margin-top: 24px;
+}
+
+.ha-bar-label {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    font-size: 13px;
+    color: var(--text-secondary);
+    margin-bottom: 8px;
+    overflow-wrap: anywhere;
+}
+
+.ha-bar-label strong {
+    color: var(--text-primary);
+}
+
+.ha-track {
+    height: 9px;
+    border-radius: 20px;
+    background: var(--bg-elevated);
+    overflow: hidden;
+}
+
+.ha-track > div {
+    height: 100%;
+    border-radius: 20px;
+    background: var(--gradient-primary);
+    animation: ha-bar-enter 550ms var(--ease-smooth);
+    transform-origin: left;
+}
+
+.ha-track > div[data-tone="good"] {
+    background: var(--success);
+}
+
+.ha-track > div[data-tone="bad"] {
+    background: var(--danger);
+}
+
+.ha-track > div[data-tone="warn"] {
+    background: var(--warning);
+}
+
+.ha-track > div[data-tone="neutral"] {
+    background: var(--text-muted);
+}
+
+@keyframes ha-bar-enter {
+    from {
+        transform: scaleX(0);
+    }
+
+    to {
+        transform: scaleX(1);
+    }
+}
+
+/* STATISTICS TABLE */
+
+.ha-table-wrap {
+    overflow-x: auto;
+    margin-top: 20px;
+}
+
+.ha-table {
+    width: 100%;
+    border-collapse: collapse;
+    white-space: nowrap;
+    font-size: 13px;
+}
+
+.ha-table th {
+    padding: 15px;
+    text-align: left;
+    background: var(--bg-elevated);
+    color: var(--text-secondary);
+}
+
+.ha-table td {
+    padding: 18px 15px;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.ha-table tbody tr:hover {
+    background: var(--bg-elevated);
+}
+
+#haStatus {
+    font-size: 13px;
+}
+
+.ha-error {
+    padding: 14px;
+    border: 1px solid var(--danger);
+    border-radius: 12px;
+    color: var(--danger-text) !important;
+    background: rgba(239, 68, 68, .08);
+}
+
+.ha-note {
+    font-size: 13px;
+    line-height: 1.6;
+    color: var(--text-muted);
+}
+
+/* RESPONSIVE DESIGN */
+
+@media (max-width: 1100px) {
+
+    .ha-stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+}
+
+@media (max-width: 850px) {
+
+    .ha-charts {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+}
+
+@media (max-width: 550px) {
+
+    .ha-stats {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .ha-panel {
+        padding: 18px;
+    }
+
+}
+
+/* REDUCED MOTION */
+
+@media (prefers-reduced-motion: reduce) {
+
+    .ha * {
+        animation: none !important;
+        transition: none !important;
+    }
+
+    .ha-button:hover,
+    .ha-stat:hover {
+        transform: none;
+    }
+
+}
+.xe-passed {
+    color: var(--success-text);
+}
+
+.xe-failed {
+    color: var(--danger-text);
+}
+
+.xe-progress {
+    width: 100%;
+    height: 10px;
+    border: none;
+    border-radius: 20px;
+    overflow: hidden;
+    appearance: none;
+    --bar-color: var(--primary);
+}
+
+.xe-progress[data-tone="bad"] {
+    --bar-color: var(--danger);
+}
+
+.xe-progress[data-tone="good"] {
+    --bar-color: var(--success);
+}
+
+.xe-progress::-webkit-progress-bar {
+    background: var(--bg-elevated);
+}
+
+.xe-progress::-webkit-progress-value {
+    background: var(--bar-color);
+    border-radius: 20px;
+}
+
+.xe-progress::-moz-progress-bar {
+    background: var(--bar-color);
+}

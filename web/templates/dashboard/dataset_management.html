@@ -1,0 +1,305 @@
+{% extends "layouts/dashboard_base.html" %}
+
+{% block title %}Dataset Management{% endblock %}
+
+{% block content %}
+
+<section class="dm"
+         id="datasetManagement"
+         data-api="{{ url_for('datasets.list_datasets') }}"
+         data-csrf="{{ csrf_token() }}">
+
+    <header class="dm-heading">
+        <div>
+            <h1>Dataset Management</h1>
+
+            <p>Manage the data source for machine monitoring.</p>
+        </div>
+
+        <button class="dm-button" id="dmRefresh" type="button">
+            <i class="bi bi-arrow-clockwise"></i>
+            Refresh
+        </button>
+    </header>
+
+    <!-- ACTIVE DATASET -->
+
+    <section class="dm-active dm-panel">
+
+        <div class="dm-active-header">
+            <span class="dm-icon">
+                <i class="bi bi-database-check"></i>
+            </span>
+
+            <div>
+                <span class="dm-muted">Active dataset</span>
+                <h2 id="dmActiveName">Loading…</h2>
+            </div>
+
+            <span class="dm-pill dm-live">
+                <i class="bi bi-circle-fill"></i>
+                Simulation source
+            </span>
+        </div>
+
+        <div class="dm-stats">
+
+            <article>
+                <span>Total readings</span>
+                <strong id="dmRows">—</strong>
+            </article>
+
+            <article>
+                <span>Dataset size</span>
+                <strong id="dmSize">—</strong>
+            </article>
+
+            <article>
+                <span>Failure labels</span>
+                <strong id="dmLabels">—</strong>
+                <small id="dmLabelNote"></small>
+            </article>
+
+        </div>
+
+        <h3>Supported simulation modes</h3>
+
+        <div class="dm-modes" id="dmModes"></div>
+
+    </section>
+
+    <!-- UPLOAD AND REQUIREMENTS -->
+
+    <div class="dm-grid">
+
+        <section class="dm-panel">
+
+            <h2>Upload dataset</h2>
+
+            <p class="dm-muted">
+                Register a compatible CSV containing machine readings.
+            </p>
+
+            <div class="dm-drop" id="dmDrop">
+
+                <i class="bi bi-cloud-arrow-up dm-upload-icon"></i>
+
+                <h3>Drag and drop your CSV here</h3>
+
+                <p class="dm-muted">CSV only · Up to 10 MiB</p>
+
+                <input type="file"
+                       id="dmFile"
+                       accept=".csv,text/csv"
+                       aria-label="Choose a CSV dataset">
+
+            </div>
+
+            <p id="dmSelected" class="dm-muted">No file selected</p>
+
+            <progress id="dmProgress" max="100" hidden></progress>
+
+            <p id="dmUploadState" role="status"></p>
+
+            <button type="button"
+                    class="dm-button dm-primary"
+                    id="dmUpload"
+                    disabled>
+
+                <i class="bi bi-cloud-upload"></i>
+                Upload dataset
+
+            </button>
+
+        </section>
+
+        <section class="dm-panel">
+
+            <h2>Dataset requirements</h2>
+
+            <p class="dm-muted">
+                Your CSV must contain these six exact column names.
+            </p>
+
+            <ul class="dm-features">
+
+                {% for feature in [
+                    'Type',
+                    'Air temperature [K]',
+                    'Process temperature [K]',
+                    'Rotational speed [rpm]',
+                    'Torque [Nm]',
+                    'Tool wear [min]'
+                ] %}
+
+                <li>
+                    <i class="bi bi-check-circle"></i>
+                    {{ feature }}
+                </li>
+
+                {% endfor %}
+
+            </ul>
+
+            <p class="dm-muted">
+                Optional column: Machine failure (0 or 1).
+            </p>
+
+            <a class="dm-button"
+               href="{{ url_for('static', filename='files/predictx_dataset_template.csv') }}"
+               download>
+
+                <i class="bi bi-download"></i>
+                Download CSV template
+
+            </a>
+
+        </section>
+
+    </div>
+
+    <!-- FEEDBACK -->
+
+    <div id="dmMessage"
+         class="dm-message"
+         role="status"
+         aria-live="polite"
+         hidden>
+    </div>
+
+    <!-- MODEL TRAINING AND DEPLOYMENT -->
+    <section class="dm-panel" aria-labelledby="dmModelHeading">
+        <h2 id="dmModelHeading">Model training &amp; deployment</h2>
+        <p class="dm-muted">
+            Review candidates before changing the models used by live predictions and SHAP.
+            Model deployment does not change the simulation dataset.
+        </p>
+
+        <div class="dm-active-header">
+            <span class="dm-icon"><i class="bi bi-cpu"></i></span>
+            <div>
+                <span class="dm-muted">Deployed model</span>
+                <h3 id="dmModelName">Loading…</h3>
+                <small class="dm-muted" id="dmModelVersion"></small>
+            </div>
+            <span class="dm-pill dm-live">Active model</span>
+        </div>
+
+        <div class="dm-stats">
+            <article>
+                <span>Failure threshold</span>
+                <strong id="dmModelThreshold">—</strong>
+            </article>
+            <article>
+                <span>Test F1 (failure)</span>
+                <strong id="dmModelF1">—</strong>
+            </article>
+            <article>
+                <span>Test average precision</span>
+                <strong id="dmModelAP">—</strong>
+            </article>
+        </div>
+
+        <p class="dm-muted" id="dmRollbackInfo">No previous deployment.</p>
+        <button type="button" class="dm-button" id="dmRollback"
+                data-dm-action="" hidden>
+            <i class="bi bi-arrow-counterclockwise"></i> Roll back model
+        </button>
+
+        <button type="button" class="dm-button" id="dmOriginal"
+                data-dm-action="" hidden>
+            Restore original model
+        </button>
+
+        <h3>Training candidates</h3>
+        <div class="dm-table-wrap">
+            <table class="dm-table">
+                <thead>
+                    <tr>
+                        <th>Dataset</th>
+                        <th>Training status</th>
+                        <th>Threshold</th>
+                        <th>Test precision</th>
+                        <th>Test recall</th>
+                        <th>Test F1</th>
+                        <th>Avg. precision</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="dmTrainingRows">
+                    <tr><td colspan="8">Loading training results…</td></tr>
+                </tbody>
+            </table>
+        </div>
+        <p class="dm-muted">
+            Training requires at least 100 unique normal and 30 unique failure readings.
+            Candidate metrics are held-out, dataset-specific results: comparisons across
+            different datasets do not establish which model is better. No original-model
+            evaluation report is stored here.
+        </p>
+        <p id="dmTrainingLive" class="dm-muted" role="status" aria-live="polite"></p>
+    </section>
+
+    <!-- DATASET LIBRARY -->
+
+    <section class="dm-panel">
+
+        <h2>Dataset library
+            <span class="dm-pill" id="dmCount">—</span>
+        </h2>
+
+        <p class="dm-muted">
+            Activate a dataset to use it for future simulated readings.
+        </p>
+
+        <div class="dm-table-wrap">
+
+            <table class="dm-table">
+
+                <thead>
+                    <tr>
+                        <th>Dataset</th>
+                        <th>Readings</th>
+                        <th>Size</th>
+                        <th>Failure labels</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody id="dmTableRows">
+                    <tr>
+                        <td colspan="6">Loading datasets…</td>
+                    </tr>
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </section>
+
+    <!-- MODEL COMPATIBILITY NOTICE -->
+
+    <aside class="dm-notice">
+
+        <i class="bi bi-info-circle"></i>
+
+        <div>
+            <strong>Model compatibility</strong>
+
+            <p>
+                PredictX currently supports AI4I-compatible datasets
+                with the required features, units and product types
+                (L, M or H). Eligible uploads train separate candidates;
+                only an explicit model activation changes the deployed model.
+                Results do not guarantee accuracy on real machines.
+                Readings remain simulated.
+            </p>
+        </div>
+
+    </aside>
+
+</section>
+
+{% endblock %}

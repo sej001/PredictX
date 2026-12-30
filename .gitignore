@@ -1,0 +1,40 @@
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+.streamlit/secrets.toml
+
+# Python virtual environment
+.venv/
+venv/
+env/
+
+# Python cache
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Local databases and instance data
+*.db
+*.sqlite
+*.sqlite3
+instance/
+
+# Logs and temporary files
+*.log
+*.tmp
+
+# Build files
+build/
+dist/
+*.egg-info/
+
+# IDE and operating system files
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Local test account setup
+create_test_worker.py

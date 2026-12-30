@@ -1,0 +1,200 @@
+{% extends "layouts/dashboard_base.html" %}
+
+{% block title %}Activity Logs{% endblock %}
+
+{% block content %}
+
+<section class="dashboard-welcome">
+
+    <h1>Activity Logs</h1>
+
+    <p>
+        Review recorded account and system activity.
+    </p>
+
+</section>
+
+
+<section class="preview-information px-audit">
+
+    <div class="d-flex align-items-center justify-content-between flex-wrap gap-3">
+
+        <h2 class="mb-0">
+            <i class="bi bi-clipboard-data me-2"></i>
+            Activity history ({{ logs.total }})
+        </h2>
+
+        <a href="{{ url_for('dashboard.activity_logs', status=status) }}"
+           class="btn btn-outline-secondary">
+
+            <i class="bi bi-arrow-clockwise me-1"></i>
+            Refresh
+
+        </a>
+
+    </div>
+
+
+    <!-- FILTERS -->
+
+    <div class="d-flex flex-wrap gap-2 my-4">
+
+        {% set filters = [
+            ("all", "All activity"),
+            ("completed", "Completed"),
+            ("redirected", "Redirected"),
+            ("rejected", "Rejected"),
+            ("error", "Errors")
+        ] %}
+
+        {% for value, label in filters %}
+
+        <a href="{{ url_for('dashboard.activity_logs', status=value) }}"
+           class="btn {{ 'btn-primary' if status == value else 'btn-outline-secondary' }}">
+
+            {{ label }}
+
+        </a>
+
+        {% endfor %}
+
+    </div>
+
+
+    <!-- ACTIVITY TABLE -->
+
+    <div class="table-responsive">
+
+        <table class="table align-middle"
+               style="--bs-table-bg: transparent;
+                      --bs-table-color: var(--text-primary);
+                      --bs-table-border-color: var(--border-color);">
+
+            <thead>
+                <tr>
+                    <th>Timestamp (UTC)</th>
+                    <th>Account</th>
+                    <th>Role</th>
+                    <th>Action</th>
+                    <th>Target</th>
+                    <th>HTTP outcome</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for log in logs.items %}
+
+                <tr>
+
+                    <td>
+                        {{ log.created_at.strftime('%d %b %Y, %H:%M:%S') }}
+                    </td>
+
+                    <td>
+                        <strong>{{ log.username }}</strong>
+                    </td>
+
+                    <td>
+                        {{ log.role | capitalize }}
+                    </td>
+
+                    <td>
+                        {{ log.action }}
+                    </td>
+
+                    <td>
+                        {{ log.target or '—' }}
+                    </td>
+
+                    <td>
+
+                        {% if 200 <= log.status_code < 300 %}
+
+                            <span class="badge bg-success">
+                                {{ log.status_code }} Completed
+                            </span>
+
+                        {% elif 300 <= log.status_code < 400 %}
+
+                            <span class="badge bg-secondary">
+                                {{ log.status_code }} Redirected
+                            </span>
+
+                        {% elif 400 <= log.status_code < 500 %}
+
+                            <span class="badge bg-warning text-dark">
+                                {{ log.status_code }} Rejected
+                            </span>
+
+                        {% else %}
+
+                            <span class="badge bg-danger">
+                                {{ log.status_code }} Error
+                            </span>
+
+                        {% endif %}
+
+                    </td>
+
+                </tr>
+
+                {% else %}
+
+                <tr>
+                    <td colspan="6"
+                        class="text-center py-5">
+
+                        No matching activity recorded.
+
+                    </td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+
+    <!-- PAGINATION -->
+
+    <div class="d-flex justify-content-between align-items-center mt-4">
+
+        <span>
+            Page {{ logs.page }} of {{ logs.pages or 1 }}
+        </span>
+
+        <div class="d-flex gap-2">
+
+            {% if logs.has_prev %}
+
+            <a class="btn btn-outline-secondary"
+               href="{{ url_for('dashboard.activity_logs', page=logs.prev_num, status=status) }}">
+
+                Previous
+
+            </a>
+
+            {% endif %}
+
+            {% if logs.has_next %}
+
+            <a class="btn btn-outline-secondary"
+               href="{{ url_for('dashboard.activity_logs', page=logs.next_num, status=status) }}">
+
+                Next
+
+            </a>
+
+            {% endif %}
+
+        </div>
+
+    </div>
+
+</section>
+
+{% endblock %}

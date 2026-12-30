@@ -1,0 +1,3 @@
+Type,Air temperature [K],Process temperature [K],Rotational speed [rpm],Torque [Nm],Tool wear [min],Machine failure
+L,298.9,310.2,1450,40.5,142,0
+M,303.5,312.9,1883,23.3,100,1

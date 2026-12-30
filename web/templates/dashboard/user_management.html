@@ -1,0 +1,623 @@
+{% extends "layouts/dashboard_base.html" %}
+
+{% block title %}
+    User Management
+{% endblock %}
+
+{% block content %}
+
+<section class="um"
+         id="userManagement"
+         data-api="{{ url_for('admin.list_users') }}"
+         data-stats="{{ url_for('admin.user_statistics') }}"
+         data-current-user="{{ current_user.id }}"
+         data-csrf="{{ csrf_token() }}">
+
+    <!-- PAGE HEADER -->
+
+    <div class="um-heading">
+
+        <div>
+
+            <span class="dashboard-eyebrow">
+                Administration / Access Control
+            </span>
+
+            <h1>User Management</h1>
+
+            <p>
+                Manage account access and keep your
+                PredictX workspace secure.
+            </p>
+
+        </div>
+
+        <button type="button"
+                class="um-btn um-primary"
+                id="umCreate">
+
+            <i class="bi bi-person-plus"></i>
+
+            Create account
+
+        </button>
+
+    </div>
+
+
+    <!-- ACCOUNT STATISTICS -->
+
+    <div class="um-stats">
+
+        {% for key, label, icon, tone, hint in [
+            ('total_users', 'Total users',
+             'bi-people', 'purple',
+             'All registered accounts'),
+
+            ('active_users', 'Active accounts',
+             'bi-person-check', 'green',
+             'Accounts enabled'),
+
+            ('administrators', 'Administrators',
+             'bi-shield-check', 'purple',
+             'Administrative access'),
+
+            ('workers', 'Workers',
+             'bi-person-workspace', 'blue',
+             'Operational access'),
+
+            ('disabled_users', 'Disabled accounts',
+             'bi-person-lock', 'red',
+             'Access suspended'),
+
+            ('password_change_required', 'Pending passwords',
+             'bi-key', 'amber',
+             'Temporary credentials')
+        ] %}
+
+        <article class="um-stat um-{{ tone }}"
+                 style="--um-index: {{ loop.index0 }}">
+
+            <div class="um-stat-icon">
+
+                <i class="bi {{ icon }}"></i>
+
+            </div>
+
+            <div class="um-stat-value"
+                 data-stat="{{ key }}">
+
+                —
+
+            </div>
+
+            <div class="um-stat-label">
+
+                {{ label }}
+
+            </div>
+
+            <div class="um-stat-hint">
+
+                {{ hint }}
+
+            </div>
+
+        </article>
+
+        {% endfor %}
+
+    </div>
+
+    <p id="umStatsError" role="status" hidden></p>
+
+
+    <!-- USER DIRECTORY -->
+
+    <section class="um-panel">
+
+        <div class="um-panel-heading">
+
+            <div>
+
+                <span class="dashboard-eyebrow">
+                    Access Directory
+                </span>
+
+                <h2>
+                    All accounts
+
+                    <span id="umCount"
+                          class="um-count">—</span>
+                </h2>
+
+                <p>
+                    Search, filter and manage registered users.
+                </p>
+
+            </div>
+
+            <button type="button"
+                    class="um-btn um-outline"
+                    id="umRefresh">
+
+                <i class="bi bi-arrow-clockwise"></i>
+
+                Refresh
+
+            </button>
+
+        </div>
+
+
+        <!-- SEARCH AND FILTERS -->
+
+        <div class="um-toolbar">
+
+            <label class="um-search">
+
+                <i class="bi bi-search"></i>
+
+                <input type="search"
+                       id="umSearch"
+                       maxlength="254"
+                       aria-label="Search accounts"
+                       placeholder="Search name, username or email">
+
+            </label>
+
+            <select id="umRole" aria-label="Filter by role">
+
+                <option value="">All roles</option>
+                <option value="admin">Administrator</option>
+                <option value="worker">Worker</option>
+
+            </select>
+
+            <select id="umStatus" aria-label="Filter by status">
+
+                <option value="">All statuses</option>
+                <option value="active">Active</option>
+                <option value="disabled">Disabled</option>
+
+            </select>
+
+        </div>
+
+
+        <!-- USER TABLE -->
+
+        <div class="um-table-wrap">
+
+            <table class="um-table">
+
+                <thead>
+
+                    <tr>
+
+                        <th>User</th>
+                        <th>Role</th>
+                        <th>Status</th>
+                        <th>Last sign-in (UTC)</th>
+                        <th>Actions</th>
+
+                    </tr>
+
+                </thead>
+
+                <tbody id="umRows" aria-live="polite">
+
+                    {% for _ in range(3) %}
+
+                    <tr class="um-loading">
+
+                        <td colspan="5">
+
+                            <div class="um-skeleton"></div>
+
+                        </td>
+
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+
+        <!-- PAGINATION -->
+
+        <div class="um-pagination">
+
+            <span id="umRange">
+                Loading accounts...
+            </span>
+
+            <div class="um-pagination-actions">
+
+                <select id="umPageSize"
+                        aria-label="Rows per page">
+
+                    <option value="10">10</option>
+                    <option value="25">25</option>
+                    <option value="50">50</option>
+
+                </select>
+
+                <button type="button"
+                        class="um-btn um-outline"
+                        id="umPrevious"
+                        aria-label="Previous page"
+                        disabled>
+
+                    <i class="bi bi-chevron-left"></i>
+
+                </button>
+
+                <span id="umPage">1 / 1</span>
+
+                <button type="button"
+                        class="um-btn um-outline"
+                        id="umNext"
+                        aria-label="Next page"
+                        disabled>
+
+                    <i class="bi bi-chevron-right"></i>
+
+                </button>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- SECURITY INFORMATION -->
+
+    <div class="um-note">
+
+        <i class="bi bi-shield-check"></i>
+
+        <span>
+            Administrators manage accounts and system settings.
+            Workers have operational access, including starting
+            and stopping monitoring.
+        </span>
+
+    </div>
+
+    <!-- ==========================================
+     ACCOUNT MANAGEMENT DIALOG
+     ========================================== -->
+
+<dialog class="um-dialog"
+        id="umDialog"
+        aria-labelledby="umDialogTitle">
+
+    <div class="um-dialog-content">
+
+        <!-- DIALOG HEADER -->
+
+        <div class="um-dialog-header">
+
+            <div>
+
+                <span class="dashboard-eyebrow">
+                    Account Access
+                </span>
+
+                <h2 id="umDialogTitle">
+                    Create account
+                </h2>
+
+            </div>
+
+            <button type="button"
+                    class="um-btn um-outline"
+                    id="umCloseDialog"
+                    aria-label="Close dialog">
+
+                <i class="bi bi-x-lg"></i>
+
+            </button>
+
+        </div>
+
+        <p id="umDialogDescription"
+           class="um-dialog-description">
+        </p>
+
+
+        <!-- ERROR MESSAGE -->
+
+        <div id="umFormError"
+             class="um-form-error"
+             role="alert"
+             hidden>
+        </div>
+
+
+        <!-- ACCOUNT FORM -->
+
+        <form id="umAccountForm"
+              autocomplete="off">
+
+            <div class="um-form-grid">
+
+                <label class="um-field">
+
+                    <span>Full name</span>
+
+                    <input type="text"
+                           name="full_name"
+                           minlength="2"
+                           maxlength="100"
+                           placeholder="Enter full name"
+                           required>
+
+                </label>
+
+                <label class="um-field">
+
+                    <span>Username</span>
+
+                    <input type="text"
+                           name="username"
+                           minlength="3"
+                           maxlength="50"
+                           pattern="[a-zA-Z0-9_.\-]{3,50}"
+                           placeholder="Enter username"
+                           required>
+
+                    <small id="umUsernameHint">
+                        Letters, numbers, dots, underscores
+                        and hyphens.
+                    </small>
+
+                </label>
+
+                <label class="um-field um-field-wide">
+
+                    <span>Email address</span>
+
+                    <input type="email"
+                           name="email"
+                           maxlength="254"
+                           placeholder="name@example.com"
+                           required>
+
+                </label>
+
+                <label class="um-field um-field-wide">
+
+                    <span>Account role</span>
+
+                    <select name="role">
+
+                        <option value="worker">
+                            Worker
+                        </option>
+
+                        <option value="admin">
+                            Administrator
+                        </option>
+
+                    </select>
+
+                    <small id="umRoleHint">
+                        Workers have operational access only.
+                    </small>
+
+                </label>
+
+            </div>
+
+
+            <!-- ACCOUNT SECURITY ACTIONS -->
+
+            <div id="umSecurityActions"
+                 class="um-security-actions"
+                 hidden>
+
+                <h3>Account Security</h3>
+
+                <p id="umAccountInfo"></p>
+
+                <div class="um-security-buttons">
+
+                    <button type="button"
+                            class="um-btn um-outline"
+                            id="umToggleAccount">
+
+                        <i class="bi bi-person-lock"></i>
+
+                        <span>Disable account</span>
+
+                    </button>
+
+                    <button type="button"
+                            class="um-btn um-outline"
+                            id="umResetPassword">
+
+                        <i class="bi bi-key"></i>
+
+                        Reset password
+
+                    </button>
+
+                    <button type="button"
+                            class="um-btn um-outline"
+                            id="umRevokeSessions">
+
+                        <i class="bi bi-box-arrow-right"></i>
+
+                        Revoke sessions
+
+                    </button>
+
+                </div>
+
+            </div>
+
+
+            <!-- FORM FOOTER -->
+
+            <div class="um-dialog-footer">
+
+                <button type="button"
+                        class="um-btn um-outline"
+                        id="umCancel">
+
+                    Cancel
+
+                </button>
+
+                <button type="submit"
+                        class="um-btn um-primary"
+                        id="umSaveAccount">
+
+                    Create account
+
+                </button>
+
+            </div>
+
+        </form>
+
+
+        <!-- ACTION CONFIRMATION -->
+
+        <section id="umConfirmation"
+                 hidden>
+
+            <div class="um-warning-box">
+
+                <i class="bi bi-exclamation-triangle"></i>
+
+                <p id="umConfirmationText"></p>
+
+            </div>
+
+            <div class="um-dialog-footer">
+
+                <button type="button"
+                        class="um-btn um-outline"
+                        id="umConfirmBack">
+
+                    Back
+
+                </button>
+
+                <button type="button"
+                        class="um-btn um-primary"
+                        id="umConfirmAction">
+
+                    Confirm
+
+                </button>
+
+            </div>
+
+        </section>
+
+
+        <!-- TEMPORARY PASSWORD -->
+
+        <section id="umTemporaryPassword"
+                 hidden>
+
+            <div class="um-warning-box">
+
+                <i class="bi bi-key"></i>
+
+                <div>
+
+                    <strong>
+                        Save this temporary password.
+                    </strong>
+
+                    <p>
+                        It is displayed only once here.
+                        Share it privately with the account
+                        owner. The password must be changed
+                        at their first successful login.
+                    </p>
+
+                </div>
+
+            </div>
+
+            <label class="um-field">
+
+                <span>Username</span>
+
+                <input type="text"
+                       id="umGeneratedUsername"
+                       readonly>
+
+            </label>
+
+            <label class="um-field">
+
+                <span>Temporary password</span>
+
+                <input type="text"
+                       id="umGeneratedPassword"
+                       readonly
+                       autocomplete="off"
+                       spellcheck="false">
+
+            </label>
+
+            <p class="um-dialog-description">
+                Valid for 24 hours from generation.
+            </p>
+
+            <p id="umCopyStatus"
+               role="status">
+            </p>
+
+            <div class="um-dialog-footer">
+
+                <button type="button"
+                        class="um-btn um-outline"
+                        id="umCopyPassword">
+
+                    <i class="bi bi-copy"></i>
+
+                    Copy password
+
+                </button>
+
+                <button type="button"
+                        class="um-btn um-primary"
+                        id="umPasswordDone">
+
+                    Done
+
+                </button>
+
+            </div>
+
+        </section>
+
+    </div>
+
+</dialog>
+
+
+<!-- ACCOUNT ACTION NOTIFICATION -->
+
+<div class="um-action-notification"
+     id="umActionNotification"
+     role="status"
+     hidden>
+</div>
+
+</section>
+
+{% endblock %}

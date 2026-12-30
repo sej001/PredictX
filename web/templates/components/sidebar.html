@@ -1,0 +1,150 @@
+<aside class="predictx-sidebar" id="predictxSidebar">
+
+    <!-- BRAND -->
+
+    <div class="sidebar-header">
+
+        <a href="{{ url_for('auth.dashboard') }}" class="sidebar-brand">
+
+            <div class="sidebar-logo">
+                <i class="bi bi-activity"></i>
+            </div>
+
+            <div class="sidebar-brand-text">
+
+                <span class="brand-name">PredictX</span>
+
+                <span class="brand-subtitle">
+                    {{ t("Industrial Intelligence") }}
+                </span>
+
+            </div>
+
+        </a>
+
+        <!-- COLLAPSE BUTTON -->
+
+        <button type="button" class="sidebar-toggle" id="sidebarToggle" aria-label="{{ t('Collapse sidebar') }}"
+            aria-expanded="true" aria-controls="sidebarNavigation">
+
+            <i class="bi bi-chevron-left"></i>
+
+        </button>
+
+    </div>
+
+    <nav class="sidebar-navigation" id="sidebarNavigation" aria-label="{{ t('Dashboard navigation') }}">
+
+        <div class="sidebar-active-indicator" id="sidebarActiveIndicator" aria-hidden="true">
+        </div>
+
+        {% for group in navigation_groups %}
+
+        <div class="sidebar-group">
+
+            <div class="sidebar-group-label">
+
+                {{ t(group.label) }}
+
+            </div>
+
+            {% for item in group["items"] %}
+
+            {% set is_active =
+            item.endpoint and
+            request.endpoint == item.endpoint
+            %}
+
+            {% if item.endpoint %}
+
+            <a href="{{ url_for(item.endpoint) }}" class="sidebar-link
+                           {% if is_active %}active{% endif %}" data-nav-id="{{ item.id }}"
+                data-tooltip="{{ t(item.label) }}" aria-label="{{ t(item.label) }}" {% if is_active %} aria-current="page" {%
+                endif %}>
+
+                <i class="bi {{ item.icon }}"></i>
+
+                <span class="sidebar-link-label">
+                    {{ t(item.label) }}
+                </span>
+
+            </a>
+
+            {% else %}
+
+            <button type="button" class="sidebar-link
+                                       sidebar-link-pending" data-nav-id="{{ item.id }}"
+                data-tooltip="{{ t(item.label) }}" aria-label="{{ t(item.label) }} - {{ t('Coming soon') }}" disabled>
+
+                <i class="bi {{ item.icon }}"></i>
+
+                <span class="sidebar-link-label">
+                    {{ t(item.label) }}
+                </span>
+
+            </button>
+
+            {% endif %}
+
+            {% endfor %}
+
+        </div>
+
+        {% endfor %}
+
+    </nav>
+
+
+    <!-- ACCOUNT SECTION -->
+
+    {% if current_user.is_authenticated %}
+
+    <div class="sidebar-footer">
+
+        <div class="sidebar-user">
+
+            <div class="sidebar-avatar">
+
+                {{ current_user.full_name[:1] | upper }}
+
+            </div>
+
+            <div class="sidebar-user-details">
+
+                <span class="sidebar-user-name">
+
+                    {{ current_user.full_name }}
+
+                </span>
+
+                <span class="sidebar-user-role">
+
+                    {{ t(current_user.role | capitalize) }}
+
+                </span>
+
+            </div>
+
+        </div>
+
+        <form method="POST" action="{{ url_for('auth.logout') }}" class="sidebar-logout-form">
+
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+            <button type="submit" class="sidebar-logout" aria-label="{{ t('Logout') }}" data-tooltip="{{ t('Logout') }}">
+
+                <i class="bi bi-box-arrow-right"></i>
+
+                <span class="sidebar-link-label">
+                    {{ t("Logout") }}
+                </span>
+
+            </button>
+
+        </form>
+
+    </div>
+
+    {% endif %}
+
+</aside>

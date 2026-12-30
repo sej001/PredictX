@@ -1,0 +1,169 @@
+
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Access Denied | PredictX</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/variables.css') }}">
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/errors.css') }}">
+
+    <script defer
+            src="{{ url_for('static', filename='js/errors.js') }}">
+    </script>
+
+</head>
+
+<body class="error-body">
+
+    <div class="error-background" aria-hidden="true">
+
+        <div class="ambient-glow glow-one"></div>
+        <div class="ambient-glow glow-two"></div>
+        <div class="background-grid"></div>
+
+    </div>
+
+    <header class="error-header">
+
+        <a href="{{ url_for('auth.dashboard') }}"
+           class="error-brand">
+
+            <span class="brand-symbol">P</span>
+            <span>PredictX</span>
+
+        </a>
+
+        <span class="security-label">
+            <span class="security-dot"></span>
+            Access Control
+        </span>
+
+    </header>
+
+    <main class="error-main">
+
+        <section class="error-content">
+
+            <div class="security-visual" aria-hidden="true">
+
+                <div class="visual-glow"></div>
+
+                <div class="orbit orbit-one"></div>
+                <div class="orbit orbit-two"></div>
+                <div class="orbit orbit-three"></div>
+
+                <span class="error-number">403</span>
+
+                <div class="shield-wrapper">
+
+                    <svg class="security-shield"
+                         viewBox="0 0 160 180"
+                         fill="none">
+
+                        <defs>
+
+                            <linearGradient id="shieldGradient"
+                                            x1="0" y1="0"
+                                            x2="160" y2="180"
+                                            gradientUnits="userSpaceOnUse">
+
+                                <stop stop-color="#C084FC"/>
+                                <stop offset="1" stop-color="#6D28D9"/>
+
+                            </linearGradient>
+
+                        </defs>
+
+                        <path
+                            d="M80 8 L146 34 V88
+                               C146 128 119 155 80 173
+                               C41 155 14 128 14 88 V34 Z"
+                            class="shield-surface"
+                            stroke="url(#shieldGradient)"
+                            stroke-width="3"/>
+
+                        <path
+                            d="M58 82 V66
+                               A22 22 0 0 1 102 66 V82"
+                            stroke="url(#shieldGradient)"
+                            stroke-width="6"
+                            stroke-linecap="round"/>
+
+                        <rect x="47" y="80"
+                              width="66" height="50"
+                              rx="11"
+                              fill="url(#shieldGradient)"/>
+
+                        <circle cx="80" cy="98"
+                                r="5" fill="#FFFFFF"/>
+
+                        <path d="M80 101 V115"
+                              stroke="#FFFFFF"
+                              stroke-width="4"
+                              stroke-linecap="round"/>
+
+                    </svg>
+
+                </div>
+
+                <span class="particle particle-one"></span>
+                <span class="particle particle-two"></span>
+                <span class="particle particle-three"></span>
+
+            </div>
+
+            <div class="restricted-label">
+                RESTRICTED AREA
+            </div>
+
+            <h1>Access denied<span>.</span></h1>
+
+            <p class="error-description">
+
+                Your account does not have permission
+                to access this area.
+
+                Contact your administrator if you
+                require additional access.
+
+            </p>
+
+            <a class="dashboard-button"
+               href="{{ url_for('auth.dashboard') }}">
+
+                <span aria-hidden="true">←</span>
+                Back to dashboard
+
+            </a>
+
+            <div class="error-metadata">
+
+                <span>ERROR 403</span>
+                <span class="metadata-divider"></span>
+                <span>INSUFFICIENT PERMISSIONS</span>
+
+            </div>
+
+        </section>
+
+    </main>
+
+    <footer class="error-footer">
+
+        PredictX · Intelligence beyond maintenance.
+
+    </footer>
+
+</body>
+
+</html>

@@ -1,0 +1,179 @@
+{% extends "layouts/dashboard_base.html" %}
+
+{% block title %}System Settings{% endblock %}
+
+{% block content %}
+
+<section class="px-settings">
+
+    <div class="dashboard-welcome">
+        <h1>System Settings</h1>
+        <p>View and manage global PredictX configuration.</p>
+    </div>
+
+    <!-- SYSTEM INFORMATION -->
+
+    <div class="preview-grid">
+
+        <div class="preview-card">
+            <div class="preview-card-icon">
+                <i class="bi bi-cpu"></i>
+            </div>
+            <span class="preview-card-label">Environment</span>
+            <strong class="preview-card-value">
+                Simulation
+            </strong>
+        </div>
+
+        <div class="preview-card">
+            <div class="preview-card-icon">
+                <i class="bi bi-pc-display"></i>
+            </div>
+            <span class="preview-card-label">Machine</span>
+            <strong class="preview-card-value">
+                {{ settings.machine_id }}
+            </strong>
+        </div>
+
+        <div class="preview-card">
+            <div class="preview-card-icon">
+                <i class="bi bi-database"></i>
+            </div>
+            <span class="preview-card-label">Active dataset</span>
+            <strong class="preview-card-value">
+                {{ settings.dataset }}
+            </strong>
+        </div>
+
+    </div>
+
+    <!-- MACHINE CONFIGURATION -->
+
+    <div class="preview-information">
+
+        <h2>
+            <i class="bi bi-sliders"></i>
+            Machine Configuration
+        </h2>
+
+        <div class="px-system-row">
+            <span>Active dataset readings</span>
+            <strong>{{ settings.total_rows }}</strong>
+        </div>
+
+        <div class="px-system-row">
+            <span>Data source</span>
+            <strong>CSV-based simulation</strong>
+        </div>
+
+        <div class="d-flex flex-wrap gap-3 mt-4">
+
+            <a href="{{ url_for('dashboard.control_center') }}"
+               class="btn btn-primary">
+                Control Center
+            </a>
+
+            <a href="{{ url_for('dashboard.dataset_management') }}"
+               class="btn btn-primary">
+                Manage datasets
+            </a>
+
+        </div>
+
+    </div>
+
+    <!-- AI CONFIGURATION -->
+
+    <div class="preview-information">
+
+        <h2>
+            <i class="bi bi-stars"></i>
+            AI & Machine Learning
+        </h2>
+
+        <div class="px-system-row">
+            <span>Failure prediction</span>
+            <strong>XGBoost</strong>
+        </div>
+
+        <div class="px-system-row">
+            <span>Anomaly detection</span>
+            <strong>Isolation Forest</strong>
+        </div>
+
+        <div class="px-system-row">
+            <span>Explainability engine</span>
+            <strong>SHAP</strong>
+        </div>
+
+        <div class="px-system-row">
+            <span>Failure threshold</span>
+            <strong>{{ settings.threshold }}%</strong>
+        </div>
+
+        <div class="px-system-row">
+            <span>AI assistant provider</span>
+            <strong>Google Gemini</strong>
+        </div>
+
+        <div class="px-system-row">
+            <span>Gemini model</span>
+            <strong>{{ settings.gemini_model }}</strong>
+        </div>
+
+        <div class="px-system-row">
+            <span>Gemini API configuration</span>
+
+            {% if settings.gemini_configured %}
+                <strong class="text-success">Configured</strong>
+            {% else %}
+                <strong class="text-warning">Not configured</strong>
+            {% endif %}
+
+        </div>
+
+    </div>
+
+    <!-- SECURITY CONFIGURATION -->
+
+    <div class="preview-information">
+
+        <h2>
+            <i class="bi bi-shield-check"></i>
+            Security Configuration
+        </h2>
+
+        <div class="px-system-row">
+            <span>Idle session timeout</span>
+            <strong>{{ settings.idle_timeout }} minutes</strong>
+        </div>
+
+        <div class="px-system-row">
+            <span>Maximum session duration</span>
+            <strong>{{ settings.absolute_timeout }} hours</strong>
+        </div>
+
+        <div class="px-system-row">
+            <span>HttpOnly session cookie</span>
+            <strong>
+                {{ "Enabled" if settings.http_only else "Disabled" }}
+            </strong>
+        </div>
+
+        <div class="px-system-row">
+            <span>SameSite policy</span>
+            <strong>{{ settings.same_site }}</strong>
+        </div>
+
+        <div class="px-system-row">
+            <span>HTTPS-only cookie</span>
+            <strong>
+                {{ "Enabled" if settings.secure_cookie else "Disabled" }}
+            </strong>
+        </div>
+
+    </div>
+
+</section>
+
+{% endblock %}

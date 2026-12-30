@@ -1,0 +1,648 @@
+
+/* ==========================================
+   PREDICTX ERROR PAGE
+   ========================================== */
+
+* {
+    box-sizing: border-box;
+}
+
+body.error-body {
+    margin: 0;
+    min-height: 100vh;
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    overflow-x: hidden;
+    background: var(--bg-primary, #101016);
+    color: var(--text-primary, #F4F4F5);
+    font-family: "Inter", system-ui, sans-serif;
+}
+
+
+/* ==========================================
+   AMBIENT BACKGROUND
+   ========================================== */
+
+.error-background {
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+    z-index: -1;
+}
+
+.ambient-glow {
+    position: absolute;
+    width: 500px;
+    height: 500px;
+    border-radius: 50%;
+    filter: blur(120px);
+    background: #7C3AED;
+    opacity: 0.13;
+}
+
+.glow-one {
+    top: -220px;
+    left: -180px;
+}
+
+.glow-two {
+    bottom: -250px;
+    right: -150px;
+}
+
+.background-grid {
+    position: absolute;
+    inset: 0;
+    background-image:
+        linear-gradient(
+            rgba(139, 92, 246, 0.035) 1px,
+            transparent 1px
+        ),
+        linear-gradient(
+            90deg,
+            rgba(139, 92, 246, 0.035) 1px,
+            transparent 1px
+        );
+    background-size: 45px 45px;
+}
+
+
+/* ==========================================
+   HEADER
+   ========================================== */
+
+.error-header {
+    width: 100%;
+    padding: 28px 48px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    animation: reveal 0.7s ease both;
+}
+
+.error-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    color: var(--text-primary);
+    text-decoration: none;
+    font-size: 24px;
+    font-weight: 700;
+    letter-spacing: -1px;
+}
+
+.brand-symbol {
+    width: 38px;
+    height: 38px;
+    display: grid;
+    place-items: center;
+    border-radius: 12px;
+    color: white;
+    background: linear-gradient(
+        135deg, #6D28D9, #A855F7
+    );
+    box-shadow: 0 5px 25px #7C3AED35;
+}
+
+.security-label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--text-secondary);
+    font-size: 12px;
+}
+
+.security-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #A78BFA;
+    box-shadow: 0 0 12px #8B5CF6;
+}
+
+
+/* ==========================================
+   MAIN CONTENT
+   ========================================== */
+
+.error-main {
+    flex: 1;
+    display: grid;
+    place-items: center;
+    padding: 24px;
+}
+
+.error-content {
+    width: 100%;
+    max-width: 640px;
+    text-align: center;
+    animation: reveal 0.9s ease both;
+}
+
+
+/* ==========================================
+   SECURITY VISUAL
+   ========================================== */
+
+.security-visual {
+    position: relative;
+    width: min(340px, 100%);
+    height: 300px;
+    margin: 0 auto 15px;
+    display: grid;
+    place-items: center;
+    isolation: isolate;
+}
+
+.visual-glow {
+    position: absolute;
+    width: 210px;
+    height: 210px;
+    border-radius: 50%;
+    background: #7C3AED;
+    opacity: 0.2;
+    filter: blur(65px);
+    animation: glow-breathe 4s ease-in-out infinite;
+}
+
+.error-number {
+    position: absolute;
+    font-size: clamp(100px, 22vw, 160px);
+    font-weight: 800;
+    letter-spacing: -12px;
+    color: #8B5CF6;
+    opacity: 0.09;
+    user-select: none;
+}
+
+.shield-wrapper {
+    position: relative;
+    width: 145px;
+    z-index: 2;
+    animation: shield-float 5s ease-in-out infinite;
+}
+
+.security-shield {
+    width: 100%;
+    overflow: visible;
+    filter: drop-shadow(0 0 25px #8B5CF655);
+}
+
+.shield-surface {
+    fill: #211537;
+}
+
+.orbit {
+    position: absolute;
+    border: 1px solid rgba(139, 92, 246, 0.3);
+    border-radius: 50%;
+}
+
+.orbit-one {
+    width: 200px;
+    height: 200px;
+    border-style: dashed;
+    animation: orbit-spin 24s linear infinite;
+}
+
+.orbit-two {
+    width: 260px;
+    height: 260px;
+    border-style: dashed;
+    animation: orbit-spin 35s linear infinite reverse;
+}
+
+.orbit-three {
+    width: 100%;
+    height: 110px;
+    transform: rotate(-25deg);
+    border-color: rgba(167, 139, 250, 0.4);
+}
+
+.particle {
+    position: absolute;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #C084FC;
+    box-shadow: 0 0 15px #A855F7;
+    animation: particle-float 4s ease-in-out infinite;
+}
+
+.particle-one {
+    top: 25%;
+    left: 15%;
+}
+
+.particle-two {
+    top: 15%;
+    right: 23%;
+    animation-delay: 1s;
+}
+
+.particle-three {
+    bottom: 22%;
+    right: 12%;
+    animation-delay: 2s;
+}
+
+
+/* ==========================================
+   ERROR TEXT
+   ========================================== */
+
+.restricted-label {
+    display: inline-block;
+    padding: 8px 16px;
+    border: 1px solid #8B5CF64D;
+    border-radius: 50px;
+    background: #8B5CF612;
+    color: #A78BFA;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 2px;
+}
+
+.error-content h1 {
+    margin: 20px 0 14px;
+    font-size: clamp(36px, 7vw, 64px);
+    font-weight: 750;
+    letter-spacing: -3px;
+    line-height: 1.1;
+}
+
+.error-content h1 span {
+    color: #A855F7;
+}
+
+.error-description {
+    max-width: 450px;
+    margin: 0 auto 30px;
+    color: var(--text-secondary);
+    font-size: 15px;
+    line-height: 1.8;
+}
+
+
+/* ==========================================
+   DASHBOARD BUTTON
+   ========================================== */
+
+.dashboard-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    padding: 15px 26px;
+    border-radius: 12px;
+    background: linear-gradient(
+        135deg, #6D28D9, #9333EA
+    );
+    color: white;
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 600;
+    box-shadow: 0 8px 30px #7C3AED30;
+    transition:
+        transform 0.25s ease,
+        box-shadow 0.25s ease;
+}
+
+.dashboard-button:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 35px #7C3AED60;
+}
+
+.dashboard-button:active {
+    transform: scale(0.97);
+}
+
+.dashboard-button:focus-visible,
+.error-brand:focus-visible {
+    outline: 3px solid #A78BFA;
+    outline-offset: 5px;
+}
+
+
+/* ==========================================
+   METADATA AND FOOTER
+   ========================================== */
+
+.error-metadata {
+    margin-top: 32px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 12px;
+    color: var(--text-muted);
+    font-size: 10px;
+    letter-spacing: 1px;
+}
+
+.metadata-divider {
+    width: 4px;
+    height: 4px;
+    background: #8B5CF6;
+    border-radius: 50%;
+}
+
+.error-footer {
+    padding: 24px;
+    text-align: center;
+    color: var(--text-muted);
+    font-size: 12px;
+}
+
+
+/* ==========================================
+   LIGHT THEME
+   ========================================== */
+
+[data-theme="light"] .shield-surface {
+    fill: #F0E7FF;
+}
+
+[data-theme="light"] .restricted-label {
+    color: #6D28D9;
+}
+
+[data-theme="light"] .ambient-glow {
+    opacity: 0.09;
+}
+
+[data-theme="light"] .visual-glow {
+    opacity: 0.13;
+}
+
+
+/* ==========================================
+   ANIMATIONS
+   ========================================== */
+
+@keyframes reveal {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes shield-float {
+    0%, 100% {
+        transform: translateY(0);
+    }
+    50% {
+        transform: translateY(-12px);
+    }
+}
+
+@keyframes orbit-spin {
+    from {
+        transform: rotate(0deg);
+    }
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+@keyframes glow-breathe {
+    0%, 100% {
+        transform: scale(0.9);
+    }
+    50% {
+        transform: scale(1.15);
+    }
+}
+
+@keyframes particle-float {
+    0%, 100% {
+        transform: translateY(0);
+        opacity: 0.4;
+    }
+    50% {
+        transform: translateY(-12px);
+        opacity: 1;
+    }
+}
+
+
+/* ==========================================
+   RESPONSIVE DESIGN
+   ========================================== */
+
+@media (max-width: 600px) {
+
+    .error-header {
+        padding: 20px;
+    }
+
+    .error-brand {
+        font-size: 20px;
+    }
+
+    .security-label {
+        font-size: 10px;
+    }
+
+    .security-visual {
+        height: 250px;
+    }
+
+    .shield-wrapper {
+        width: 115px;
+    }
+
+    .orbit-one {
+        width: 165px;
+        height: 165px;
+    }
+
+    .orbit-two {
+        width: 215px;
+        height: 215px;
+    }
+
+    .error-content h1 {
+        letter-spacing: -2px;
+    }
+
+    .error-description {
+        font-size: 14px;
+    }
+
+    .error-metadata {
+        flex-wrap: wrap;
+        font-size: 9px;
+    }
+}
+
+
+/* ==========================================
+   ACCESSIBILITY
+   ========================================== */
+
+@media (prefers-reduced-motion: reduce) {
+
+    *,
+    *::before,
+    *::after {
+        animation: none !important;
+        transition: none !important;
+    }
+}
+/* ==========================================
+   COMPACT DESKTOP ERROR PAGE
+   ========================================== */
+
+@media (min-width: 769px) and (max-height: 850px) {
+
+    .error-header {
+        padding: 16px 40px;
+    }
+
+    .error-main {
+        padding: 12px 24px;
+    }
+
+    .security-visual {
+        height: 220px;
+        margin-bottom: 8px;
+    }
+
+    .shield-wrapper {
+        width: 115px;
+    }
+
+    .orbit-one {
+        width: 155px;
+        height: 155px;
+    }
+
+    .orbit-two {
+        width: 205px;
+        height: 205px;
+    }
+
+    .orbit-three {
+        width: 280px;
+        height: 90px;
+    }
+
+    .visual-glow {
+        width: 170px;
+        height: 170px;
+    }
+
+    .error-number {
+        font-size: 125px;
+    }
+
+    .error-content h1 {
+        font-size: 52px;
+        margin: 14px 0 10px;
+    }
+
+    .error-description {
+        margin-bottom: 20px;
+        font-size: 14px;
+        line-height: 1.6;
+    }
+
+    .restricted-label {
+        padding: 6px 14px;
+    }
+
+    .dashboard-button {
+        padding: 13px 24px;
+    }
+
+    .error-metadata {
+        margin-top: 20px;
+    }
+
+    .error-footer {
+        padding: 14px;
+    }
+}
+/* ==========================================
+   FINAL ERROR PAGE LAYOUT POLISH
+   ========================================== */
+
+html,
+body.error-body {
+    width: 100%;
+    margin: 0;
+    padding: 0;
+}
+
+body.error-body {
+    isolation: isolate;
+}
+
+.error-header,
+.error-main,
+.error-footer {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+}
+
+.error-content {
+    min-width: 0;
+    margin-inline: auto;
+}
+
+.security-label {
+    white-space: nowrap;
+}
+
+@media (min-width: 769px) and (max-height: 700px) {
+
+    .error-header {
+        padding: 12px 32px;
+    }
+
+    .error-main {
+        padding: 8px 20px;
+    }
+
+    .security-visual {
+        height: 190px;
+    }
+
+    .shield-wrapper {
+        width: 105px;
+    }
+
+    .orbit-one {
+        width: 145px;
+        height: 145px;
+    }
+
+    .orbit-two {
+        width: 185px;
+        height: 185px;
+    }
+
+    .error-content h1 {
+        font-size: 46px;
+        margin: 12px 0 8px;
+    }
+
+    .error-description {
+        margin-bottom: 16px;
+    }
+
+    .error-metadata {
+        margin-top: 16px;
+    }
+
+    .error-footer {
+        padding: 10px;
+    }
+}

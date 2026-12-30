@@ -1,0 +1,416 @@
+/* ==========================================
+   PREDICTX — DATASET MANAGEMENT
+   ========================================== */
+
+.dm {
+    display: grid;
+    gap: 24px;
+    color: var(--text-primary);
+}
+
+.dm [hidden] {
+    display: none !important;
+}
+
+.dm-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 16px;
+}
+
+.dm-heading h1 {
+    font-family: var(--font-display);
+    font-size: clamp(2rem, 4vw, 3rem);
+    font-weight: 700;
+    margin-bottom: 8px;
+}
+
+.dm-heading p,
+.dm-muted {
+    color: var(--text-secondary);
+}
+
+.dm h2 {
+    font-size: 1.4rem;
+    font-weight: 700;
+    margin-bottom: 12px;
+    overflow-wrap: anywhere;
+}
+
+.dm h3 {
+    font-size: 1rem;
+    font-weight: 600;
+}
+
+.dm-panel {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    border-radius: 24px;
+    padding: 28px;
+    min-width: 0;
+    box-shadow: var(--shadow-sm);
+    animation: dmEntrance 450ms var(--ease-smooth) both;
+}
+
+.dm-active {
+    background:
+        radial-gradient(
+            ellipse at top right,
+            rgba(139, 92, 246, 0.16),
+            transparent 65%
+        ),
+        var(--bg-surface);
+}
+
+.dm-active-header {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 16px;
+}
+
+.dm-active-header h2 {
+    margin: 6px 0 0;
+}
+
+.dm-active-header .dm-live {
+    margin-left: auto;
+}
+
+.dm-icon {
+    width: 58px;
+    height: 58px;
+    display: grid;
+    place-items: center;
+    background: rgba(139, 92, 246, 0.15);
+    border-radius: 18px;
+    color: var(--primary-light);
+    font-size: 26px;
+}
+
+.dm-stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+    margin: 24px 0;
+}
+
+.dm-stats article {
+    display: grid;
+    gap: 10px;
+    padding: 20px;
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-color);
+    border-radius: 16px;
+    transition:
+        transform 250ms ease,
+        border-color 250ms ease;
+}
+
+.dm-stats article:hover {
+    transform: translateY(-4px);
+    border-color: var(--primary);
+}
+
+.dm-stats span,
+.dm-stats small {
+    color: var(--text-secondary);
+}
+
+.dm-stats strong {
+    font-size: clamp(1.3rem, 2.5vw, 2rem);
+    font-family: var(--font-display);
+    overflow-wrap: anywhere;
+}
+
+.dm-modes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 12px;
+}
+
+.dm-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    background: rgba(139, 92, 246, 0.12);
+    color: var(--primary-light);
+    padding: 6px 12px;
+    border-radius: 10px;
+    font-size: 0.8rem;
+    font-weight: 600;
+}
+
+.dm-modes .dm-pill {
+    text-transform: capitalize;
+}
+
+.dm-live {
+    color: var(--success-text);
+    background: rgba(34, 197, 94, 0.12);
+}
+
+.dm-live .bi-circle-fill {
+    font-size: 8px;
+    animation: dmPulse 2s infinite;
+}
+
+.dm-grid {
+    display: grid;
+    grid-template-columns: 1.1fr 1fr;
+    gap: 24px;
+}
+
+.dm-drop {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    padding: 28px 16px;
+    gap: 8px;
+    border: 2px dashed var(--border-hover);
+    border-radius: 20px;
+    background: rgba(139, 92, 246, 0.04);
+    margin: 20px 0 16px;
+    transition: all 250ms ease;
+}
+
+.dm-drop:hover,
+.dm-drop.dm-drag {
+    background: rgba(139, 92, 246, 0.12);
+    border-color: var(--primary);
+    box-shadow: var(--shadow-glow);
+}
+
+.dm-upload-icon {
+    font-size: 48px;
+    color: var(--primary-light);
+    animation: dmFloat 3s ease-in-out infinite;
+}
+
+.dm-drop input {
+    max-width: 100%;
+    font-size: 0.85rem;
+    color: var(--text-secondary);
+}
+
+.dm-drop input::file-selector-button {
+    background: var(--bg-elevated);
+    color: var(--text-primary);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    padding: 8px;
+    cursor: pointer;
+}
+
+.dm-button {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    background: var(--bg-elevated);
+    color: var(--text-primary);
+    padding: 11px 17px;
+    font-size: 0.875rem;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+    transition: all 200ms ease;
+}
+
+.dm-button:hover:not(:disabled) {
+    border-color: var(--primary);
+    color: var(--primary-light);
+    transform: translateY(-2px);
+}
+
+.dm-button:focus-visible,
+.dm input:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 3px;
+}
+
+.dm-primary {
+    background: var(--gradient-primary);
+    color: white;
+    box-shadow: var(--shadow-glow);
+}
+
+.dm-primary:hover:not(:disabled) {
+    color: white;
+}
+
+.dm-button:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+.dm-danger {
+    color: var(--danger-text);
+}
+
+.dm-features {
+    list-style: none;
+    padding: 0;
+    display: grid;
+    gap: 14px;
+    margin: 24px 0;
+}
+
+.dm-features li {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+}
+
+.dm-features i {
+    color: var(--success-text);
+}
+
+.dm progress {
+    width: 100%;
+    height: 12px;
+    accent-color: var(--primary);
+    margin-bottom: 8px;
+}
+
+.dm-table-wrap {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.dm-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.875rem;
+}
+
+.dm-table th {
+    padding: 16px;
+    text-align: left;
+    color: var(--text-secondary);
+    background: var(--bg-elevated);
+    white-space: nowrap;
+}
+
+.dm-table td {
+    padding: 18px 16px;
+    border-bottom: 1px solid var(--border-color);
+    overflow-wrap: anywhere;
+}
+
+.dm-table tbody tr:hover {
+    background: var(--bg-elevated);
+}
+
+.dm-actions {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+}
+
+.dm-actions .dm-button {
+    padding: 8px 12px;
+}
+
+.dm-notice,
+.dm-message {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    border: 1px solid var(--border-hover);
+    background: rgba(139, 92, 246, 0.07);
+    border-radius: 16px;
+    padding: 18px;
+    overflow-wrap: anywhere;
+}
+
+.dm-notice i {
+    color: var(--primary-light);
+    font-size: 22px;
+}
+
+.dm-notice p {
+    margin: 6px 0 0;
+    color: var(--text-secondary);
+    font-size: 0.875rem;
+}
+
+.dm-message.dm-error {
+    border-color: var(--danger);
+    color: var(--danger-text);
+}
+
+#dmSelected {
+    overflow-wrap: anywhere;
+}
+
+/* ANIMATIONS */
+
+@keyframes dmEntrance {
+    from {
+        opacity: 0;
+        transform: translateY(16px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes dmFloat {
+    0%, 100% {
+        transform: translateY(0);
+    }
+
+    50% {
+        transform: translateY(-7px);
+    }
+}
+
+@keyframes dmPulse {
+    0%, 100% {
+        opacity: 1;
+    }
+
+    50% {
+        opacity: 0.4;
+    }
+}
+
+/* RESPONSIVE LAYOUT */
+
+@media (max-width: 1100px) {
+    .dm-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 650px) {
+    .dm-stats {
+        grid-template-columns: 1fr;
+    }
+
+    .dm-panel {
+        padding: 18px;
+    }
+
+    .dm-active-header .dm-live {
+        margin-left: 0;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .dm *,
+    .dm *::before,
+    .dm *::after {
+        animation: none !important;
+        transition: none !important;
+    }
+}

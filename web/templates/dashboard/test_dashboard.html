@@ -1,0 +1,330 @@
+{% extends "layouts/dashboard_base.html" %}
+
+{% block title %}Overview{% endblock %}
+
+{% macro risk_score(value) %}
+    {% if value is number %}
+        {{ "%.2f"|format(value * 100) }}%
+    {% else %}
+        —
+    {% endif %}
+{% endmacro %}
+
+{% macro detection_status(reading) %}
+
+    {% if reading.failure_prediction == 1 and reading.anomaly_detected == 1 %}
+        <span style="color: var(--danger-text);">
+            Failure + Anomaly
+        </span>
+
+    {% elif reading.failure_prediction == 1 %}
+        <span style="color: var(--danger-text);">
+            Failure predicted
+        </span>
+
+    {% elif reading.anomaly_detected == 1 %}
+        <span style="color: var(--warning-text);">
+            Anomaly detected
+        </span>
+
+    {% elif reading.failure_prediction == 0 and reading.anomaly_detected == 0 %}
+        <span style="color: var(--success-text);">
+            Not flagged
+        </span>
+
+    {% else %}
+        Unknown
+    {% endif %}
+
+{% endmacro %}
+
+
+{% block content %}
+
+<!-- WELCOME HEADER -->
+
+<section class="dashboard-welcome">
+
+    <span class="dashboard-eyebrow">
+        Industrial Intelligence
+    </span>
+
+    <h1>Welcome, {{ current_user.full_name }}!</h1>
+
+    <p>
+        Overview of simulated machine performance,
+        predictions and operational insights.
+    </p>
+
+</section>
+
+
+{% if error %}
+
+<div class="alert alert-warning" role="alert">
+    {{ error }}
+</div>
+
+{% else %}
+
+<!-- OVERVIEW KPI CARDS -->
+
+<div class="row g-3 mb-4">
+
+    <div class="col-12 col-md-6 col-xl-3">
+
+        <article class="preview-card h-100">
+
+            <div class="preview-card-icon">
+                <i class="bi bi-database"></i>
+            </div>
+
+            <span class="preview-card-label">
+                Total readings
+            </span>
+
+            <strong class="preview-card-value">
+                {{ summary.total }}
+            </strong>
+
+        </article>
+
+    </div>
+
+
+    <div class="col-12 col-md-6 col-xl-3">
+
+        <article class="preview-card h-100">
+
+            <div class="preview-card-icon">
+                <i class="bi bi-exclamation-triangle"></i>
+            </div>
+
+            <span class="preview-card-label">
+                Flagged readings
+            </span>
+
+            <strong class="preview-card-value">
+                {{ summary.flagged }}
+            </strong>
+
+        </article>
+
+    </div>
+
+
+    <div class="col-12 col-md-6 col-xl-3">
+
+        <article class="preview-card h-100">
+
+            <div class="preview-card-icon">
+                <i class="bi bi-speedometer2"></i>
+            </div>
+
+            <span class="preview-card-label">
+                Latest risk score
+            </span>
+
+            <strong class="preview-card-value">
+                {% if latest %}
+                    {{ risk_score(latest.failure_probability) }}
+                {% else %}
+                    —
+                {% endif %}
+            </strong>
+
+        </article>
+
+    </div>
+
+
+    <div class="col-12 col-md-6 col-xl-3">
+
+        <article class="preview-card h-100">
+
+            <div class="preview-card-icon">
+                <i class="bi bi-activity"></i>
+            </div>
+
+            <span class="preview-card-label">
+                Latest detection
+            </span>
+
+            <strong class="preview-card-value">
+                {% if latest %}
+                    {{ detection_status(latest) }}
+                {% else %}
+                    No readings
+                {% endif %}
+            </strong>
+
+        </article>
+
+    </div>
+
+</div>
+
+
+<!-- LATEST MACHINE READINGS -->
+
+<section class="preview-information">
+
+    <h2>
+        <i class="bi bi-cpu me-2"></i>
+        MACHINE-001
+    </h2>
+
+    {% if latest %}
+
+    <p>
+        Dataset: {{ latest.dataset_filename or "Unknown" }}
+        · Latest stored reading: {{ latest.timestamp }} UTC
+    </p>
+
+    <div class="preview-grid mt-4">
+
+        {% set sensors = [
+            ("Air temperature", "air_temperature", "K", "bi-thermometer-half"),
+            ("Process temperature", "process_temperature", "K", "bi-thermometer-high"),
+            ("Rotational speed", "rotational_speed", "rpm", "bi-arrow-repeat"),
+            ("Torque", "torque", "Nm", "bi-gear"),
+            ("Tool wear", "tool_wear", "min", "bi-tools"),
+            ("Product type", "product_type", "", "bi-box-seam")
+        ] %}
+
+        {% for label, key, unit, icon in sensors %}
+
+        <article class="preview-card">
+
+            <div class="preview-card-icon">
+                <i class="bi {{ icon }}"></i>
+            </div>
+
+            <span class="preview-card-label">
+                {{ label }}
+            </span>
+
+            <strong class="preview-card-value">
+
+                {% if latest[key] is not none and latest[key] is defined %}
+                    {{ latest[key] }} {{ unit }}
+                {% else %}
+                    —
+                {% endif %}
+
+            </strong>
+
+        </article>
+
+        {% endfor %}
+
+    </div>
+
+    {% else %}
+
+    <p>
+        No machine readings recorded yet.
+        Start monitoring from the Control Center.
+    </p>
+
+    {% endif %}
+
+</section>
+
+
+<!-- RECENT READINGS -->
+
+<section class="preview-information">
+
+    <h2>
+        <i class="bi bi-clock-history me-2"></i>
+        Recent monitoring history
+    </h2>
+
+    <div class="table-responsive mt-3">
+
+        <table class="table align-middle"
+               style="--bs-table-bg: transparent;
+                      --bs-table-color: var(--text-primary);
+                      --bs-table-border-color: var(--border-color);">
+
+            <thead>
+                <tr>
+                    <th>Reading ID</th>
+                    <th>Dataset</th>
+                    <th>Risk score</th>
+                    <th>Detection</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for reading in recent_readings %}
+
+                <tr>
+                    <td>#{{ reading.id }}</td>
+                    <td>{{ reading.dataset_filename or "Unknown" }}</td>
+                    <td>{{ risk_score(reading.failure_probability) }}</td>
+                    <td>{{ detection_status(reading) }}</td>
+                </tr>
+
+                {% else %}
+
+                <tr>
+                    <td colspan="4">
+                        No recorded readings available.
+                    </td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</section>
+
+{% endif %}
+
+
+<!-- QUICK ACTIONS -->
+
+<section class="preview-information">
+
+    <h2>Quick actions</h2>
+
+    <div class="preview-grid mt-3">
+
+        {% set actions = [
+            ("Live Monitoring", "dashboard.live_monitoring", "bi-activity"),
+            ("Control Center", "dashboard.control_center", "bi-sliders"),
+            ("Alert Center", "dashboard.alert_center", "bi-bell"),
+            ("Historical Analytics", "dashboard.historical_analytics", "bi-bar-chart"),
+            ("AI Explainability", "dashboard.ai_explainability", "bi-cpu")
+        ] %}
+
+        {% for label, endpoint, icon in actions %}
+
+        <a href="{{ url_for(endpoint) }}"
+           class="preview-card text-decoration-none"
+           style="color: var(--text-primary);">
+
+            <div class="preview-card-icon">
+                <i class="bi {{ icon }}"></i>
+            </div>
+
+            <strong>{{ label }}</strong>
+
+            <i class="bi bi-arrow-up-right float-end"></i>
+
+        </a>
+
+        {% endfor %}
+
+    </div>
+
+</section>
+
+{% endblock %}

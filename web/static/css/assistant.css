@@ -1,0 +1,219 @@
+/* FLOATING AI BUTTON */
+
+.px-ai-launcher {
+    position: fixed;
+    right: 28px;
+    bottom: 28px;
+    width: 62px;
+    height: 62px;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 22px;
+    background: linear-gradient(135deg, #7c3aed, #a855f7);
+    color: white;
+    font-size: 27px;
+    cursor: pointer;
+    z-index: 1200;
+    box-shadow: 0 8px 35px rgba(139, 92, 246, 0.45);
+    transition: transform 250ms ease, box-shadow 250ms ease;
+}
+
+.px-ai-launcher:hover {
+    transform: translateY(-4px) scale(1.06);
+    box-shadow: 0 8px 45px rgba(139, 92, 246, 0.65);
+}
+
+
+/* CHAT WINDOW */
+
+.px-ai-panel {
+    position: fixed;
+    right: 28px;
+    bottom: 108px;
+    width: min(420px, calc(100vw - 32px));
+    height: min(580px, calc(100dvh - 130px));
+
+    display: flex;
+    flex-direction: column;
+
+    background: var(--bg-surface);
+    color: var(--text-primary);
+    border: 1px solid var(--border-color);
+    border-radius: 24px;
+
+    box-shadow: var(--shadow-lg);
+    overflow: hidden;
+    z-index: 1200;
+
+    animation: pxAiEnter 280ms ease;
+}
+
+.px-ai-panel[hidden] {
+    display: none !important;
+}
+
+
+/* CHAT HEADER */
+
+.px-ai-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 18px;
+    background: var(--bg-elevated);
+    border-bottom: 1px solid var(--border-color);
+}
+
+.px-ai-icon {
+    width: 44px;
+    height: 44px;
+    display: grid;
+    place-items: center;
+    border-radius: 15px;
+    color: white;
+    background: linear-gradient(135deg, #7c3aed, #a855f7);
+    font-size: 21px;
+}
+
+.px-ai-header strong,
+.px-ai-header small {
+    display: block;
+}
+
+.px-ai-header small {
+    margin-top: 3px;
+    color: var(--text-secondary);
+    font-size: 11px;
+}
+
+.px-ai-close {
+    margin-left: auto;
+    padding: 8px;
+    color: var(--text-secondary);
+    background: transparent;
+    border: none;
+    cursor: pointer;
+}
+
+
+/* MESSAGES */
+
+.px-ai-messages {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+    gap: 14px;
+    padding: 18px;
+    overflow-y: auto;
+}
+
+.px-ai-message {
+    max-width: 88%;
+    padding: 13px 16px;
+    border-radius: 16px;
+    font-size: 13px;
+    line-height: 1.7;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.px-ai-message.assistant {
+    align-self: flex-start;
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-color);
+    border-bottom-left-radius: 5px;
+}
+
+.px-ai-message.user {
+    align-self: flex-end;
+    background: linear-gradient(135deg, #7c3aed, #9333ea);
+    color: white;
+    border-bottom-right-radius: 5px;
+}
+
+
+/* INPUT AREA */
+
+.px-ai-form {
+    display: flex;
+    gap: 10px;
+    padding: 14px;
+    border-top: 1px solid var(--border-color);
+}
+
+.px-ai-form input {
+    flex: 1;
+    min-width: 0;
+    padding: 13px;
+    border: 1px solid var(--border-color);
+    border-radius: 13px;
+    background: var(--bg-input);
+    color: var(--text-primary);
+    font-size: 13px;
+    outline: none;
+}
+
+.px-ai-form input:focus {
+    border-color: var(--primary);
+}
+
+.px-ai-form button {
+    width: 46px;
+    border: none;
+    border-radius: 13px;
+    background: var(--primary);
+    color: white;
+    cursor: pointer;
+}
+
+.px-ai-form button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.px-ai-footer {
+    padding: 0 12px 12px;
+    text-align: center;
+    color: var(--text-muted);
+    font-size: 10px;
+}
+
+
+/* ANIMATIONS */
+
+@keyframes pxAiEnter {
+    from {
+        opacity: 0;
+        transform: translateY(20px) scale(0.95);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+
+/* RESPONSIVE */
+
+@media (max-width: 576px) {
+    .px-ai-panel {
+        right: 16px;
+        bottom: 92px;
+    }
+
+    .px-ai-launcher {
+        right: 16px;
+        bottom: 16px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .px-ai-panel {
+        animation: none;
+    }
+
+    .px-ai-launcher {
+        transition: none;
+    }
+}
